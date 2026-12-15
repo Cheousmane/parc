@@ -61,10 +61,12 @@
           <NavLink href="/stock/references" label="Référentiels" :expanded="isSidebarExpanded" :active="isActive('/stock/references')">
             <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
           </NavLink>
-          <NavLink href="/parametres" label="Paramètres" :expanded="isSidebarExpanded" :active="isActive('/parametres')">
-            <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.378.378l1.595 1.95a1.125 1.125 0 01-.133 1.467l-1.03 1.03c-.22.22-.337.533-.302.856l.148 1.372c.057.53-.422.974-.95.932l-1.377-.157a1.125 1.125 0 01-.936-.61l-.633-1.233a1.125 1.125 0 00-1.59-.394l-1.088.726a1.125 1.125 0 01-1.39-.034l-1.594-1.346a1.125 1.125 0 01-.034-1.39l.647-.97a1.125 1.125 0 00-.394-1.59l-1.233-.633a1.125 1.125 0 01-.61-.936L9.594 3.94zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </NavLink>
         </div>
+
+        <p v-show="isSidebarExpanded" class="nav-section-label">Compte</p>
+        <NavLink href="/parametres" label="Paramètres" :expanded="isSidebarExpanded" :active="isActive('/parametres')">
+          <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.378.378l1.595 1.95a1.125 1.125 0 01-.133 1.467l-1.03 1.03c-.22.22-.337.533-.302.856l.148 1.372c.057.53-.422.974-.95.932l-1.377-.157a1.125 1.125 0 01-.936-.61l-.633-1.233a1.125 1.125 0 00-1.59-.394l-1.088.726a1.125 1.125 0 01-1.39-.034l-1.594-1.346a1.125 1.125 0 01-.034-1.39l.647-.97a1.125 1.125 0 00-.394-1.59l-1.233-.633a1.125 1.125 0 01-.61-.936L9.594 3.94zM15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </NavLink>
       </nav>
 
       <!-- User -->
@@ -132,7 +134,11 @@
           <p class="font-semibold text-[13px]">Gestion Parc</p>
           <p class="text-[10.5px]" style="color: var(--ink-3)">CALME MALI · ITAM</p>
         </div>
-        <button @click="mobileOpen = false" class="icon-btn" aria-label="Fermer le menu">âœ•</button>
+                <button @click="mobileOpen = false" class="icon-btn" aria-label="Fermer le menu">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
       <nav class="p-2 space-y-0.5" aria-label="Sections">
         <p class="nav-section-label">Pilotage</p>
@@ -150,6 +156,7 @@
           <MobileLink href="/utilisateurs" label="Utilisateurs" :active="isActive('/utilisateurs')" @navigate="mobileOpen=false" />
           <MobileLink href="/stock/references" label="Référentiels" :active="isActive('/stock/references')" @navigate="mobileOpen=false" />
         </template>
+        <p class="nav-section-label">Compte</p>
         <MobileLink href="/parametres" label="Paramètres" :active="isActive('/parametres')" @navigate="mobileOpen=false" />
       </nav>
     </aside>
@@ -177,7 +184,7 @@
         <div class="flex items-center gap-1">
           <slot name="actions" />
 
-          <div class="relative hidden sm:block" data-create>
+          <div v-if="canCreate" class="relative hidden sm:block" data-create>
             <button @click.stop="createOpen = !createOpen" class="btn btn-primary btn-sm create-trigger"
               aria-haspopup="menu" :aria-expanded="createOpen ? 'true' : 'false'">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
@@ -186,8 +193,8 @@
             <transition name="dropdown">
               <div v-if="createOpen" role="menu" class="absolute right-0 mt-1.5 w-56 rounded-xl border py-1 z-40"
                 style="background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-pop)">
-                <Link href="/stock/items/create" role="menuitem" class="menu-item block px-3 py-2 text-[12.5px]" style="color: var(--ink-2)" @click="createOpen=false">Nouvel équipement</Link>
-                <Link href="/changements/creer" role="menuitem" class="menu-item block px-3 py-2 text-[12.5px]" style="color: var(--ink-2)" @click="createOpen=false">Nouveau changement</Link>
+                <Link v-if="isAdmin" href="/stock/items/create" role="menuitem" class="menu-item block px-3 py-2 text-[12.5px]" style="color: var(--ink-2)" @click="createOpen=false">Nouvel équipement</Link>
+                <Link v-if="isAdmin" href="/changements/creer" role="menuitem" class="menu-item block px-3 py-2 text-[12.5px]" style="color: var(--ink-2)" @click="createOpen=false">Nouveau changement</Link>
                 <Link href="/stock/mouvements" role="menuitem" class="menu-item block px-3 py-2 text-[12.5px]" style="color: var(--ink-2)" @click="createOpen=false">Mouvement de stock</Link>
               </div>
             </transition>
@@ -283,7 +290,13 @@ export default {
     isSidebarExpanded() { return this.sidebarOpen; },
     canSeeAdmin() {
       const r = this.$page.props.auth?.role;
-      return r !== 'user';
+      return r === 'admin';
+    },
+    isAdmin() {
+      return this.$page.props.auth?.role === 'admin';
+    },
+    canCreate() {
+      return this.isAdmin || true;
     },
     isStockRoot() { const u = (this.$page.url || '/').split('?')[0]; return u === '/stock'; },
     pageMeta() {
@@ -328,13 +341,19 @@ export default {
     async loadAlerts() {
       try {
         const { data } = await axios.get('/api/dashboard/stats');
-        const a = data?.data?.alerts || {};
-        const pending = data?.data?.pending || 0;
-        this.alertsDetail = { expired: a.warranty_expired || 0, expiring: a.warranty_expiring || 0, low: a.low_stock || 0 };
+        const payload = data?.data || {};
+        const a = payload.alerts || {};
+        const pending = Number(payload.pending_approvals?.pending_changes ?? payload.pending ?? 0) || 0;
+        const expired = Number(a.expired_warranties_count ?? a.warranty_expired ?? 0) || 0;
+        const expiring = Number(a.expiring_30_count ?? a.warranty_expiring ?? 0) || 0;
+        const low = Number(a.low_stock_count ?? a.low_stock ?? 0) || 0;
+        this.alertsDetail = { expired, expiring, low };
         this.pendingCount = pending;
-        this.alertCount = this.alertsDetail.expired + this.alertsDetail.expiring + this.alertsDetail.low;
+        this.alertCount = expired + expiring + low;
         this.pendingBadge = pending > 0 ? (pending > 99 ? '99+' : pending) : null;
-      } catch (e) {}
+      } catch (e) {
+        // Silencieux : le badge d'alerte est informatif.
+      }
     },
   },
   mounted() {
