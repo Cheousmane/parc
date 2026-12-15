@@ -83,7 +83,7 @@
             :key="kpi.key"
             type="button"
             class="card dash-kpi-card clickable"
-            :aria-label="`${kpi.label} : ${animatedStats[kpi.key]} — voir les équipements`"
+            :aria-label="`${kpi.label} : ${formatNumber(stats[kpi.key])} - voir les équipements`"
             @click="$inertia.visit(kpi.link)"
           >
             <div class="dash-kpi-top">
