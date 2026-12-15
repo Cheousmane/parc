@@ -36,7 +36,7 @@ Ajout de `.badge-info`, `.alert-success`, styles `.card-head`, `.card-title`, `.
 
 - Aucune nouvelle dépendance npm.
 - Composants accessibles (labels, `aria-invalid`, `aria-modal`, `role`, navigation clavier Escape, focus).
-- `AppLayout.vue` : identité harmonisée **CALME MALI · ITAM** (sidebar desktop/mobile, footer). La sidebar conserve uniquement les modules réels, l'état actif, le menu repliable, les tooltips sur liens repliés, la recherche globale, le centre de notifications et le profil utilisateur.
+- `AppLayout.vue` : identité harmonisée **CALLME MALI · ITAM** (sidebar desktop/mobile, footer). La sidebar conserve uniquement les modules réels, l'état actif, le menu repliable, les tooltips sur liens repliés, la recherche globale, le centre de notifications et le profil utilisateur.
 
 ---
 
@@ -120,7 +120,7 @@ Composants graphiques (`resources/js/components/charts/`) :
 
 `resources/js/components/Dashboard.vue` — 5 zones :
 
-- **A — En-tête** : « Vue générale », sous-titre « Gestion du patrimoine informatique — Calme Mali », périodes (`Aujourd'hui`, `Cette semaine`, `Ce mois`, `Ce trimestre`, `Cette année`, `Personnalisée`), dates personnalisées, filtres département / catégorie / état, export CSV, actualiser, dernière mise à jour.
+- **A — En-tête** : « Vue générale », sous-titre « Gestion du patrimoine informatique — Callme Mali », périodes (`Aujourd'hui`, `Cette semaine`, `Ce mois`, `Ce trimestre`, `Cette année`, `Personnalisée`), dates personnalisées, filtres département / catégorie / état, export CSV, actualiser, dernière mise à jour.
 - **B — 4 KPI** : total équipements, disponibles, affectés, maintenance ; icône, valeur, part du parc en %, barre de progression, source « Parc actif · temps réel », lien profond vers les équipements filtrés.
 - **C — Analyse du parc** : répartition par état + taux de disponibilité / affectation, catégorie (graphique + détail), département (graphique + puces).
 - **D — Activité** : évolution des mouvements + widget changements (total, tendance vs période précédente, validés, en attente, type le plus remplacé, graphique).

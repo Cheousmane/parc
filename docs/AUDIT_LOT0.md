@@ -1,6 +1,6 @@
 # LOT 0 — Audit technique et fonctionnel
 
-**Projet :** Gestion Parc Informatique — CALME MALI  
+**Projet :** Gestion Parc Informatique — CALLME MALI  
 **Branche :** `feat/dashboard-premium`  
 **Date :** 2026-12-15  
 **Périmètre :** état des lieux avant refonte premium (Lots 1 à 7)

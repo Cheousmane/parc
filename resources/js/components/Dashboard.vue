@@ -5,7 +5,7 @@
       <div class="min-w-0">
         <p class="dash-overline">Pilotage</p>
         <h1 class="dash-title">Vue générale</h1>
-        <p class="dash-subtitle">Gestion du patrimoine informatique — Calme Mali</p>
+        <p class="dash-subtitle">Gestion du patrimoine informatique — Callme Mali</p>
       </div>
       <div class="dash-head-actions">
         <span class="dash-updated" :title="lastUpdated ? formatDateTime(lastUpdated.toISOString()) : ''">

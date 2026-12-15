@@ -21,7 +21,7 @@
         </div>
         <div v-show="isSidebarExpanded" class="min-w-0 leading-tight">
           <p class="font-semibold text-[13.5px] tracking-[-0.01em] truncate" style="color: var(--ink)">Gestion Parc</p>
-          <p class="text-[10.5px] truncate" style="color: var(--ink-3)">CALME MALI · ITAM</p>
+          <p class="text-[10.5px] truncate" style="color: var(--ink-3)">CALLME MALI · ITAM</p>
         </div>
       </div>
 
@@ -134,7 +134,7 @@
       <div class="flex items-center justify-between px-3 py-2.5 border-b" style="border-color: var(--line)">
         <div class="leading-tight">
           <p class="font-semibold text-[13px]">Gestion Parc</p>
-          <p class="text-[10.5px]" style="color: var(--ink-3)">CALME MALI · ITAM</p>
+          <p class="text-[10.5px]" style="color: var(--ink-3)">CALLME MALI · ITAM</p>
         </div>
                 <button @click="mobileOpen = false" class="icon-btn" aria-label="Fermer le menu">
           <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -296,7 +296,7 @@
           <slot />
         </div>
         <footer class="mt-10 pt-3 border-t flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px]" style="border-color: var(--line); color: var(--ink-3)">
-          <span>Gestion Parc Informatique — CALME MALI</span>
+          <span>Gestion Parc Informatique — CALLME MALI</span>
         </footer>
       </main>
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <Head><title>Paramètres — Gestion Parc Informatique CALME MALI</title></Head>
+  <Head><title>Paramètres — Gestion Parc Informatique CALLME MALI</title></Head>
   <AppLayout>
     <div class="dash-page">
       <!-- En-tête -->

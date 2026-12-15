@@ -1,5 +1,5 @@
 <template>
-  <Head><title>{{ isEdit ? 'Modifier' : 'Nouvelle' }} entrée — Gestion Parc Informatique CALME MALI</title></Head>
+  <Head><title>{{ isEdit ? 'Modifier' : 'Nouvelle' }} entrée — Gestion Parc Informatique CALLME MALI</title></Head>
   <app-layout>
     <template #header>
       <button

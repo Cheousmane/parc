@@ -1,5 +1,5 @@
 <template>
-  <Head><title>Changements — Gestion Parc Informatique CALME MALI</title></Head>
+  <Head><title>Changements — Gestion Parc Informatique CALLME MALI</title></Head>
   <app-layout>
     <EquipmentChangeList @edit="editChange" />
 

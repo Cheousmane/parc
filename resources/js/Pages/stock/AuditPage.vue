@@ -1,5 +1,5 @@
 <template>
-  <Head><title>Journal d'audit — Gestion Parc Informatique CALME MALI</title></Head>
+  <Head><title>Journal d'audit — Gestion Parc Informatique CALLME MALI</title></Head>
   <app-layout>
     <template #header>
       <button
