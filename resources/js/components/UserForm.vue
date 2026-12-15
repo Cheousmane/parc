@@ -16,13 +16,7 @@
         :error="errors.login?.[0]"
         autocomplete="off"
         required
-      >
-        <template #prefix>
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        </template>
-      </BaseInput>
+      />
 
       <BaseInput
         v-model="form.name"
@@ -31,13 +25,7 @@
         :error="errors.name?.[0]"
         autocomplete="off"
         required
-      >
-        <template #prefix>
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 20h10M12 3a4 4 0 100 8 4 4 0 000-8zM5 20a7 7 0 0114 0" />
-          </svg>
-        </template>
-      </BaseInput>
+      />
 
       <BaseInput
         v-model="form.email"
@@ -47,13 +35,7 @@
         :error="errors.email?.[0]"
         autocomplete="off"
         required
-      >
-        <template #prefix>
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-        </template>
-      </BaseInput>
+      />
 
       <BaseInput
         v-model="form.password"
@@ -64,13 +46,7 @@
         :hint="isEditing ? 'Laissez vide pour ne pas modifier le mot de passe.' : ''"
         autocomplete="new-password"
         :required="!isEditing"
-      >
-        <template #prefix>
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </template>
-      </BaseInput>
+      />
 
       <BaseSelect
         v-model="form.role"
