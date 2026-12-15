@@ -4,12 +4,13 @@
       <div v-if="open" class="cmd-overlay" @mousedown.self="close">
         <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="Palette de commandes">
           <div class="cmd-input-row">
-            <svg class="w-[18px] h-[18px] shrink-0" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-[18px] h-[18px] shrink-0" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
             </svg>
             <input ref="input" v-model="query" class="cmd-input" type="text" placeholder="Rechercher une page, une action, un équipement…"
               aria-label="Rechercher" @keydown="onKey" />
-            <kbd class="mono text-[10px] px-1.5 py-0.5 rounded border" style="color: var(--ink-3); border-color: var(--line)">Échap</kbd>
+            <span v-if="loading" class="cmd-spinner" aria-hidden="true"></span>
+            <kbd class="mono text-[10px] px-1.5 py-0.5 rounded border hidden sm:inline-flex" style="color: var(--ink-3); border-color: var(--line)">Échap</kbd>
           </div>
 
           <div class="cmd-list" role="listbox" aria-label="Résultats">
@@ -19,17 +20,27 @@
                 <button type="button" role="option" :aria-selected="i === activeIndex ? 'true' : 'false'"
                   :data-active="i === activeIndex ? 'true' : 'false'" class="cmd-item"
                   @mouseenter="activeIndex = i" @click="choose(item)">
-                  <span class="grid place-items-center w-5 h-5 shrink-0" v-html="item.icon"></span>
-                  <span class="truncate">{{ item.label }}</span>
+                  <span class="cmd-item-icon" v-html="item.icon"></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate">{{ item.label }}</span>
+                    <span v-if="item.meta" class="block truncate text-[10.5px]" style="color: var(--ink-3)">{{ item.meta }}</span>
+                  </span>
+                  <span v-if="item.badge" class="cmd-item-badge">{{ item.badge }}</span>
                 </button>
               </template>
             </template>
-            <p v-else class="px-3 py-6 text-center text-[13px]" style="color: var(--ink-3)">Aucun résultat.</p>
+            <div v-else-if="loading" class="px-3 py-8 text-center text-[13px]" style="color: var(--ink-3)">
+              Recherche en cours…
+            </div>
+            <div v-else class="px-3 py-8 text-center">
+              <p class="text-[13px] font-medium" style="color: var(--ink)">Aucun résultat</p>
+              <p class="text-[11.5px] mt-1" style="color: var(--ink-3)">Essayez un nom d'équipement, un n° de série, une page ou une action.</p>
+            </div>
           </div>
 
-          <div class="flex items-center justify-between px-3 py-2 border-t text-[11px]" style="border-color: var(--line); color: var(--ink-3)">
-            <span><kbd class="mono">↑ ↓</kbd> naviguer · <kbd class="mono">Entrée</kbd> ouvrir</span>
-            <span>Recherche globale</span>
+          <div class="flex items-center justify-between gap-3 px-3 py-2 border-t text-[11px]" style="border-color: var(--line); color: var(--ink-3)">
+            <span class="hidden sm:inline"><kbd class="mono">↑ ↓</kbd> naviguer · <kbd class="mono">Entrée</kbd> ouvrir</span>
+            <span class="truncate">{{ footerHint }}</span>
           </div>
         </div>
       </div>
@@ -38,6 +49,7 @@
 </template>
 
 <script>
+import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 
 const I = (d) => `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
@@ -49,7 +61,15 @@ export default {
   },
   emits: ['close'],
   data() {
-    return { query: '', activeIndex: 0 };
+    return {
+      query: '',
+      activeIndex: 0,
+      loading: false,
+      remoteResults: [],
+      searchTimer: null,
+      searchController: null,
+      searchSeq: 0,
+    };
   },
   computed: {
     userRole() {
@@ -85,16 +105,25 @@ export default {
     normalized() {
       return this.query.trim().toLowerCase();
     },
+    footerHint() {
+      if (this.loading) return 'Recherche en cours…';
+      if (this.normalized.length >= 2) return `${this.filtered.length} résultat(s)`;
+      return 'Tapez pour rechercher un équipement, un changement…';
+    },
     filtered() {
       const q = this.normalized;
-      const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const match = (item) => !q || norm(item.label).includes(norm(q)) || norm(item.group).includes(norm(q));
-      const list = [...this.pages.filter(match), ...this.actions.filter(match)];
+      const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const match = (item) => !q || norm(item.label).includes(norm(q)) || norm(item.group).includes(norm(q)) || norm(item.meta).includes(norm(q));
+
+      const staticItems = [...this.pages.filter(match), ...this.actions.filter(match)];
+      const remote = this.remoteResults.filter(match);
+      const list = [...staticItems, ...remote];
+
       if (q) {
         list.push({
           id: 'search-items',
           group: 'Recherche',
-          label: `Rechercher « ${this.query.trim()} » dans les équipements`,
+          label: `Voir tous les résultats équipements pour « ${this.query.trim()} »`,
           href: '/stock/items?search=' + encodeURIComponent(this.query.trim()),
           icon: I('M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z'),
         });
@@ -107,12 +136,23 @@ export default {
       if (val) {
         this.query = '';
         this.activeIndex = 0;
+        this.remoteResults = [];
+        this.loading = false;
         this.$nextTick(() => this.$refs.input?.focus());
+      } else {
+        this.cancelSearch();
       }
+    },
+    query() {
+      this.activeIndex = 0;
+      this.scheduleSearch();
     },
     filtered() {
       if (this.activeIndex > this.filtered.length - 1) this.activeIndex = Math.max(0, this.filtered.length - 1);
     },
+  },
+  beforeUnmount() {
+    this.cancelSearch();
   },
   methods: {
     close() { this.$emit('close'); },
@@ -128,6 +168,91 @@ export default {
       if (e.key === 'ArrowUp') { e.preventDefault(); if (n) this.activeIndex = (this.activeIndex - 1 + n) % n; return; }
       if (e.key === 'Enter') { e.preventDefault(); this.choose(this.filtered[this.activeIndex]); }
     },
+    scheduleSearch() {
+      clearTimeout(this.searchTimer);
+      const q = this.query.trim();
+      if (q.length < 2) {
+        this.cancelSearch(false);
+        this.remoteResults = [];
+        this.loading = false;
+        return;
+      }
+      this.loading = true;
+      this.searchTimer = setTimeout(() => this.runSearch(q), 280);
+    },
+    cancelSearch(resetLoading = true) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+      if (this.searchController) {
+        this.searchController.abort();
+        this.searchController = null;
+      }
+      if (resetLoading) this.loading = false;
+    },
+    async runSearch(query) {
+      const seq = ++this.searchSeq;
+      this.cancelSearch(false);
+      this.searchController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const signal = this.searchController?.signal;
+      const q = query.trim();
+      try {
+        const requests = [
+          axios.get('/api/items', { params: { search: q, per_page: 5 }, signal }).then((r) => ({ type: 'items', data: r.data })),
+          axios.get('/api/equipment-changes', { params: { search: q, per_page: 5 }, signal }).then((r) => ({ type: 'changes', data: r.data })),
+        ];
+        if (this.isAdmin) {
+          requests.push(axios.get('/api/users', { params: { search: q, per_page: 5 }, signal }).then((r) => ({ type: 'users', data: r.data })));
+        }
+        const settled = await Promise.allSettled(requests);
+        if (seq !== this.searchSeq || this.normalized !== q.toLowerCase()) return;
+        const next = [];
+        for (const res of settled) {
+          if (res.status !== 'fulfilled') continue;
+          const payload = res.value.data;
+          const rows = Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload) ? payload : []);
+          if (res.value.type === 'items') {
+            rows.slice(0, 5).forEach((item) => {
+              next.push({
+                id: `item-${item.id}`,
+                group: 'Équipements',
+                label: item.name || `Équipement #${item.id}`,
+                meta: [item.serial_number, item.category?.name || item.category_name, item.location?.name || item.location_name, item.status].filter(Boolean).join(' · '),
+                href: `/stock/items?open=${item.id}`,
+                icon: I('M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2'),
+              });
+            });
+          } else if (res.value.type === 'changes') {
+            rows.slice(0, 5).forEach((c) => {
+              next.push({
+                id: `change-${c.id}`,
+                group: 'Changements',
+                label: c.equipment_name || `Changement #${c.id}`,
+                meta: [c.changed_by, c.location, c.status].filter(Boolean).join(' · '),
+                href: '/changements?search=' + encodeURIComponent(c.equipment_name || c.serial_number || q),
+                icon: I('M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'),
+              });
+            });
+          } else if (res.value.type === 'users') {
+            rows.slice(0, 5).forEach((u) => {
+              next.push({
+                id: `user-${u.id}`,
+                group: 'Utilisateurs',
+                label: u.name || u.login || `Utilisateur #${u.id}`,
+                meta: [u.login, u.email, u.role].filter(Boolean).join(' · '),
+                href: '/utilisateurs?search=' + encodeURIComponent(u.name || u.login || ''),
+                icon: I('M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'),
+              });
+            });
+          }
+        }
+        this.remoteResults = next;
+      } catch (e) {
+        if (e?.name === 'CanceledError' || e?.code === 'ERR_CANCELED') return;
+        if (seq === this.searchSeq) this.remoteResults = [];
+      } finally {
+        if (seq === this.searchSeq) this.loading = false;
+      }
+    },
   },
 };
 </script>
@@ -139,4 +264,33 @@ export default {
 .cmd-enter-active .cmd-panel { animation: cmd-in .18s cubic-bezier(0.23, 1, 0.32, 1); }
 @keyframes cmd-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cmd-enter-active, .cmd-leave-active, .cmd-enter-active .cmd-panel { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.cmd-item-icon {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--ink-3);
+}
+.cmd-item[data-active="true"] .cmd-item-icon { color: var(--brand); }
+.cmd-item-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+.cmd-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 999px;
+  animation: cmd-spin .7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes cmd-spin { to { transform: rotate(360deg); } }
 </style>
