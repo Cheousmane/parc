@@ -1,0 +1,177 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FBFCFD
+skinparam componentStyle rectangle
+
+title Module Gestion de Stock — Diagramme de Classes\nParc Informatique Callme Mali
+
+package "Modèle de Données" {
+  class Category {
+    + id: int
+    + name: string
+    + slug: string
+    + description: text
+    + is_active: boolean
+    + timestamps
+    ..
+    + items(): hasMany
+  }
+
+  class Supplier {
+    + id: int
+    + name: string
+    + contact_person: string
+    + email: string
+    + phone: string
+    + address: text
+    + is_active: boolean
+    + timestamps
+    ..
+    + items(): hasMany
+  }
+
+  class Location {
+    + id: int
+    + name: string
+    + type: enum [service, bureau, entrepot, salle]
+    + building: string
+    + floor: string
+    + notes: text
+    + is_active: boolean
+    + timestamps
+    ..
+    + items(): hasMany
+    + itemAssignments(): hasMany
+  }
+
+  class Item {
+    + id: int
+    + item_code: string [unique]
+    + serial_number: string [indexed]
+    + name: string
+    + brand: string
+    + model: string
+    + category_id: int FK
+    + supplier_id: int FK
+    + location_id: int FK
+    + purchase_price: decimal
+    + purchase_date: date
+    + warranty_expiry: date
+    + status: enum [en_stock, affecte, en_reparation, reforme, perdu]
+    + quantity: int
+    + notes: text
+    + photo: string
+    + timestamps
+    ..
+    + category(): belongsTo
+    + supplier(): belongsTo
+    + location(): belongsTo
+    + assignments(): hasMany
+    + activeAssignments(): hasMany [whereNull(returned_at)]
+    + currentAssignment(): hasOne
+    + movements(): hasMany
+  }
+
+  class ItemAssignment {
+    + id: int
+    + item_id: int FK
+    + assigned_to_type: enum [user, service, external]
+    + assigned_to_id: string
+    + assigned_to_name: string
+    + location_id: int FK
+    + assigned_at: datetime
+    + returned_at: datetime [nullable]
+    + notes: text
+    + assigned_by: string
+    + quantity: int
+    + timestamps
+    ..
+    + item(): belongsTo
+    + location(): belongsTo
+    + scopeActive(): whereNull(returned_at)
+  }
+
+  class StockMovement {
+    + id: int
+    + item_id: int FK
+    + movement_type: enum [entree, sortie, retour, transfert, reparation, retour_reparation, reforme]
+    + quantity: int
+    + reason: text
+    + reference_type: string [nullable]
+    + reference_number: string [indexed, nullable]
+    + from_location_id: int FK [nullable]
+    + to_location_id: int FK [nullable]
+    + from_assignee: string [nullable]
+    + to_assignee: string [nullable]
+    + performed_by: string
+    + movement_date: datetime
+    + notes: text
+    + timestamps
+    ..
+    + item(): belongsTo
+    + fromLocation(): belongsTo
+    + toLocation(): belongsTo
+  }
+
+  class AuditLog {
+    + id: int
+    + auditable_type: string
+    + auditable_id: int
+    + event: enum [created, updated, deleted, assigned, unassigned, status_changed, movement]
+    + old_values: json [nullable]
+    + new_values: json [nullable]
+    + performed_by: string
+    + ip_address: string
+    + user_agent: text
+    + timestamps
+    ..
+    + auditable(): morphTo
+    + log(): self
+  }
+}
+
+' Relations
+Category "1" -- "0..*" Item : contient
+Supplier "1" -- "0..*" Item : fournit
+Location "1" -- "0..*" Item : stocké à
+Location "1" -- "0..*" ItemAssignment : situé à
+Item "1" -- "0..*" ItemAssignment : a pour affectation
+Item "1" -- "0..*" StockMovement : a pour mouvement
+StockMovement "0..1" -- "1" Location : de
+StockMovement "1" -- "0..1" Location : vers
+AuditLog "0..*" --> "1" Item : audite
+
+note right of Item::status
+  Statuts possibles :
+  • en_stock : disponible
+  • affecte : attribué
+  • en_reparation : en SAV
+  • reforme : hors service
+  • perdu : disparu
+
+  `quantity` représente les unités en stock. Une ligne peut être affectée
+  en plusieurs fois (transferts partiels) : les affectations actives sont
+  celles dont `returned_at` est nul.
+end note
+
+note right of StockMovement::movement_type
+  Types de mouvements :
+  • entree : achat / réception
+  • sortie : mise en service
+  • retour : retour en stock
+  • transfert : changement d'affectation
+  • reparation : envoi au SAV
+  • retour_reparation : retour de SAV
+  • reforme : mise au rebut
+end note
+
+note right of AuditLog
+  Journal d'audit :
+  Enregistre toute modification
+  sur les entités critiques.
+  Utilise un polymorphisme
+  morphTo pour auditer
+  toutes les tables.
+end note
+
+@enduml
