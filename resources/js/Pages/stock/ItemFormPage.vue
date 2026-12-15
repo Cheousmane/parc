@@ -1,91 +1,202 @@
 <template>
-  <Head><title>{{ isEdit ? 'Modifier' : 'Nouvelle' }} entrée — Stock</title></Head>
+  <Head><title>{{ isEdit ? 'Modifier' : 'Nouvelle' }} entrée — Gestion Parc Informatique CALME MALI</title></Head>
   <app-layout>
     <template #header>
-      <button @click="$inertia.visit('/stock/items')" class="grid place-items-center w-9 h-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-100 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" title="Retour aux équipements" aria-label="Retour aux équipements">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m7-7l-7 7 7 7"/></svg>
+      <button
+        @click="$inertia.visit('/stock/items')"
+        class="icon-btn"
+        title="Retour aux équipements"
+        aria-label="Retour aux équipements"
+      >
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 12H5m7-7l-7 7 7 7" />
+        </svg>
       </button>
     </template>
-    <template #actions>
-      <Link v-if="isEdit" href="/stock/items" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-700 text-white text-[13px] font-semibold hover:bg-blue-800 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">Voir le stock</Link>
-    </template>
 
-    <div class="w-full min-w-0">
-      <div class="card-premium overflow-hidden">
-        <form @submit.prevent="submit" class="p-6 sm:p-8 space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <div class="dash-page">
+      <!-- En-tête -->
+      <header class="dash-head">
+        <div class="min-w-0">
+          <p class="dash-overline">Opérations · Stock</p>
+          <h1 class="dash-title">{{ isEdit ? "Modifier l'équipement" : 'Nouvelle entrée' }}</h1>
+          <p class="dash-subtitle">
+            {{ isEdit
+              ? 'Mettez à jour les informations de cet équipement du patrimoine.'
+              : 'Enregistrez un nouvel équipement et définissez son classement dans le parc.' }}
+          </p>
+        </div>
+        <div class="dash-head-actions">
+          <Link href="/stock/items" class="btn btn-secondary btn-sm">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 12H5m7-7l-7 7 7 7" />
+            </svg>
+            Retour aux équipements
+          </Link>
+        </div>
+      </header>
+
+      <BaseAlert
+        v-if="formError"
+        variant="danger"
+        title="Enregistrement impossible."
+      >
+        {{ formError }}
+      </BaseAlert>
+
+      <!-- Formulaire -->
+      <form @submit.prevent="submit" novalidate class="flex flex-col gap-4">
+        <!-- Identification -->
+        <section class="card dash-panel">
+          <header class="dash-panel-head">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Code interne</label>
-              <input v-model="form.item_code" placeholder="Optionnel" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
+              <h2 class="dash-panel-title">Identification</h2>
+              <p class="dash-panel-sub">Références uniques et descriptif de l'équipement.</p>
             </div>
+            <span class="dash-chip">Section 1 / 4</span>
+          </header>
+          <div class="dash-panel-body grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <BaseInput
+              v-model="form.item_code"
+              label="Code interne"
+              placeholder="Optionnel — ex : INF-001"
+              :error="errors.item_code"
+              autocomplete="off"
+            />
+            <BaseInput
+              v-model="form.serial_number"
+              label="N° de série"
+              placeholder="Optionnel — ex : SN-2026-0001"
+              :error="errors.serial_number"
+              autocomplete="off"
+            />
+            <div class="sm:col-span-2">
+              <BaseInput
+                v-model="form.name"
+                label="Nom de l'équipement *"
+                placeholder="Ex : Clavier Logitech K120"
+                :error="errors.name"
+                required
+                autocomplete="off"
+              />
+            </div>
+            <BaseInput
+              v-model="form.brand"
+              label="Marque"
+              placeholder="Ex : Logitech"
+              :error="errors.brand"
+              autocomplete="off"
+            />
+            <BaseInput
+              v-model="form.model"
+              label="Modèle"
+              placeholder="Ex : K120"
+              :error="errors.model"
+              autocomplete="off"
+            />
+          </div>
+        </section>
+
+        <!-- Classement & origine -->
+        <section class="card dash-panel">
+          <header class="dash-panel-head">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">N° de série</label>
-              <input v-model="form.serial_number" placeholder="Optionnel" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
+              <h2 class="dash-panel-title">Classement & origine</h2>
+              <p class="dash-panel-sub">Catégorie, fournisseur et localisation de l'équipement.</p>
+            </div>
+            <span class="dash-chip">Section 2 / 4</span>
+          </header>
+          <div class="dash-panel-body grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <BaseSelect
+              v-model="form.category_id"
+              label="Catégorie *"
+              :options="categories.map(c => ({ value: c.id, label: c.name }))"
+              placeholder="Sélectionner une catégorie"
+              :error="errors.category_id"
+            />
+            <BaseSelect
+              v-model="form.supplier_id"
+              label="Fournisseur"
+              :options="suppliers.map(s => ({ value: s.id, label: s.name }))"
+              placeholder="Non renseigné"
+              :error="errors.supplier_id"
+            />
+            <div class="sm:col-span-2">
+              <BaseSelect
+                v-model="form.location_id"
+                label="Lieu de stockage"
+                :options="locations.map(l => ({ value: l.id, label: l.name }))"
+                placeholder="Non renseigné"
+                :error="errors.location_id"
+              />
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Nom *</label>
-            <input v-model="form.name" required placeholder="Ex: Clavier Logitech K120" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        </section>
+
+        <!-- Stock & entrée -->
+        <section class="card dash-panel">
+          <header class="dash-panel-head">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Catégorie *</label>
-              <select v-model="form.category_id" required class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200">
-                <option value="">Sélectionner...</option>
-                <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-              </select>
+              <h2 class="dash-panel-title">Stock & entrée</h2>
+              <p class="dash-panel-sub">Quantité initiale en stock et date d'entrée dans le parc.</p>
             </div>
+            <span class="dash-chip">Section 3 / 4</span>
+          </header>
+          <div class="dash-panel-body grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <BaseInput
+              label="Nombre d'unités"
+              type="number"
+              min="1"
+              step="1"
+              :model-value="form.quantity"
+              :error="errors.quantity"
+              hint="Quantité disponible en stock à la création."
+              @update:model-value="form.quantity = $event === '' ? '' : Number($event)"
+            />
+            <BaseDatePicker
+              v-model="form.purchase_date"
+              label="Date d'entrée"
+              :error="errors.purchase_date"
+            />
+          </div>
+        </section>
+
+        <!-- Notes -->
+        <section class="card dash-panel">
+          <header class="dash-panel-head">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Fournisseur</label>
-              <select v-model="form.supplier_id" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200">
-                <option value="">—</option>
-                <option v-for="s in suppliers" :key="s.id" :value="s.id">{{ s.name }}</option>
-              </select>
+              <h2 class="dash-panel-title">Notes</h2>
+              <p class="dash-panel-sub">Informations complémentaires (état, accessoires, observations…).</p>
             </div>
+            <span class="dash-chip">Section 4 / 4</span>
+          </header>
+          <div class="dash-panel-body">
+            <BaseTextarea
+              v-model="form.notes"
+              label="Observations"
+              placeholder="Ajoutez une note facultative…"
+              :rows="4"
+              :error="errors.notes"
+            />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Marque</label>
-              <input v-model="form.brand" placeholder="Ex: Logitech" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Modèle</label>
-              <input v-model="form.model" placeholder="Ex: K120" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
-            </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <p class="text-xs m-0" style="color: var(--ink-3)">
+            Les champs marqués d'un astérisque (*) sont obligatoires.
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <Link href="/stock/items" class="btn btn-secondary">Annuler</Link>
+            <BaseButton type="submit" variant="primary" :loading="saving">
+              <svg v-if="!saving" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              {{ saving ? 'Enregistrement…' : isEdit ? 'Mettre à jour' : "Créer l'entrée" }}
+            </BaseButton>
           </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Lieu</label>
-            <select v-model="form.location_id" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200">
-              <option value="">—</option>
-              <option v-for="loc in locations" :key="loc.id" :value="loc.id">{{ loc.name }}</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Nombre</label>
-              <input type="number" v-model.number="form.quantity" min="1" value="1" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Date d'entrée</label>
-              <input type="date" v-model="form.purchase_date" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1.5">Notes</label>
-            <textarea v-model="form.notes" rows="3" class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 px-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none"></textarea>
-          </div>
-          <div class="flex justify-end gap-3 pt-5 border-t border-gray-100 dark:border-white/10">
-            <Link href="/stock/items" class="btn-premium btn-secondary-premium">Annuler</Link>
-            <button type="submit" class="btn-premium btn-primary-premium" :disabled="saving">
-              <span v-if="saving" class="flex items-center gap-2">
-                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                Enregistrement...
-              </span>
-              <span v-else>{{ isEdit ? 'Mettre à jour' : "Créer l'entrée" }}</span>
-            </button>
-          </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
     <ToastNotification />
   </app-layout>
@@ -96,10 +207,19 @@ import axios from 'axios';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '../AppLayout.vue';
 import ToastNotification from '../../components/ToastNotification.vue';
+import BaseInput from '../../components/ui/BaseInput.vue';
+import BaseSelect from '../../components/ui/BaseSelect.vue';
+import BaseTextarea from '../../components/ui/BaseTextarea.vue';
+import BaseDatePicker from '../../components/ui/BaseDatePicker.vue';
+import BaseButton from '../../components/ui/BaseButton.vue';
+import BaseAlert from '../../components/ui/BaseAlert.vue';
 import { showToast } from '../../stores/toast';
 
 export default {
-  components: { AppLayout, ToastNotification, Link },
+  components: {
+    AppLayout, ToastNotification, Link,
+    BaseInput, BaseSelect, BaseTextarea, BaseDatePicker, BaseButton, BaseAlert,
+  },
   props: ['item'],
   data() {
     return {
@@ -113,10 +233,12 @@ export default {
         quantity: 1,
         notes: '',
       },
+      errors: {},
+      formError: '',
       saving: false,
     };
   },
-    computed: {
+  computed: {
     isEdit() { return !!this.item; },
   },
   methods: {
@@ -130,9 +252,14 @@ export default {
         this.categories = cat.data.data;
         this.suppliers = sup.data.data;
         this.locations = loc.data.data;
-      } catch { showToast({ type: 'error', message: 'Erreur de chargement des références.' }); }
+      } catch {
+        showToast({ type: 'error', message: 'Erreur de chargement des références.' });
+      }
     },
     async submit() {
+      if (this.saving) return;
+      this.errors = {};
+      this.formError = '';
       this.saving = true;
       try {
         if (this.isEdit) {
@@ -144,9 +271,19 @@ export default {
         }
         this.$inertia.visit('/stock/items');
       } catch (e) {
-        const msg = e.response?.data?.message || 'Erreur lors de l\'enregistrement.';
+        if (e.response?.status === 422 && e.response?.data?.errors) {
+          const flat = {};
+          Object.entries(e.response.data.errors).forEach(([key, messages]) => {
+            flat[key] = Array.isArray(messages) ? messages[0] : String(messages);
+          });
+          this.errors = flat;
+        }
+        const msg = e.response?.data?.message || "Erreur lors de l'enregistrement.";
+        this.formError = msg;
         showToast({ type: 'error', message: msg });
-      } finally { this.saving = false; }
+      } finally {
+        this.saving = false;
+      }
     },
   },
   mounted() {
