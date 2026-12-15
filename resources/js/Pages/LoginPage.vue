@@ -11,15 +11,15 @@
       <!-- Halo bleu nuit derrière le bloc de texte -->
       <div class="login-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
 
-      <div class="login-rise relative flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg grid place-items-center" style="background: var(--brand)">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+      <div class="login-rise relative flex items-center gap-4">
+        <div class="w-14 h-14 rounded-xl grid place-items-center shadow-lg" style="background: var(--brand); box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
           </svg>
         </div>
         <div class="leading-tight">
-          <p class="text-[13.5px] font-semibold text-white tracking-[-0.01em]">Gestion Parc</p>
-          <p class="text-[10.5px] text-slate-400">CALLME MALI · ITAM</p>
+          <p class="text-[16px] font-semibold text-white tracking-[-0.01em]">Gestion Parc</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">CALLME MALI · ITAM</p>
         </div>
       </div>
 
@@ -55,15 +55,15 @@
     <section class="login-aside flex items-center justify-center px-6 py-12 sm:px-10" aria-label="Connexion">
       <div class="login-form w-full max-w-[380px]">
         <!-- Marque mobile -->
-        <div class="lg:hidden flex items-center gap-2.5 mb-8">
-          <div class="w-8 h-8 rounded-lg grid place-items-center" style="background: var(--brand)">
-            <svg class="w-[18px] h-[18px] text-white" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+        <div class="lg:hidden flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-xl grid place-items-center" style="background: var(--brand); box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
           </div>
           <div class="leading-tight">
-            <p class="text-[13px] font-semibold">Gestion Parc</p>
-            <p class="text-[10.5px]" style="color: var(--ink-3)">CALLME MALI · ITAM</p>
+            <p class="text-[15px] font-semibold" style="color: var(--ink)">Gestion Parc</p>
+            <p class="text-[11px] mt-0.5" style="color: var(--ink-3)">CALLME MALI · ITAM</p>
           </div>
         </div>
 
