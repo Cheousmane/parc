@@ -158,9 +158,9 @@ export default {
   min-height: 42px;
   padding: 0 40px 0 14px;
   border-radius: 10px;
-  border: 1px solid #dbe3ec;
-  background: #fbfcfd;
-  color: #0f172a;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
   font-size: 13px;
   font-weight: 500;
   text-align: left;
@@ -170,28 +170,28 @@ export default {
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
   outline: none;
 }
-.app-select-trigger:hover { border-color: #bfd0ea; background: #fff; }
+.app-select-trigger:hover { border-color: var(--brand-line); background: var(--surface); }
 .app-select-trigger:focus-visible, .app-select.open .app-select-trigger {
-  border-color: #93b4fd;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(59,130,246,.10);
+  border-color: var(--brand-2);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--focus);
 }
-.app-select.error .app-select-trigger { border-color: #fca5a5; background: #fff; }
+.app-select.error .app-select-trigger { border-color: var(--danger); background: var(--surface); }
 .app-select.disabled .app-select-trigger { opacity: .65; cursor: not-allowed; }
 .app-select-value { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-select-value.placeholder { color: #94a3b8; font-weight: 400; }
+.app-select-value.placeholder { color: var(--ink-3); font-weight: 400; }
 .app-select-caret {
   position: absolute;
   right: 13px;
   top: 50%;
   width: 16px;
   height: 16px;
-  color: #64748b;
+  color: var(--ink-3);
   transform: translateY(-50%);
   transition: transform 220ms cubic-bezier(.2,.8,.2,1), color 180ms ease;
   pointer-events: none;
 }
-.app-select-caret.open { transform: translateY(-50%) rotate(180deg); color: #2563eb; }
+.app-select-caret.open { transform: translateY(-50%) rotate(180deg); color: var(--brand-2); }
 
 .app-select-menu-wrap {
   position: absolute;
@@ -203,10 +203,10 @@ export default {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #ffffff;
-  border: 1px solid #e6ebf1;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .04);
+  box-shadow: var(--shadow-pop);
   max-height: 280px;
   overflow-y: auto;
 }
@@ -219,19 +219,19 @@ export default {
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
-  color: #334155;
+  color: var(--ink-2);
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
 }
-.app-select-option:hover, .app-select-option.active { background: #f5f8fc; color: #0f172a; }
+.app-select-option:hover, .app-select-option.active { background: var(--surface-3); color: var(--ink); }
 .app-select-option.selected {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--brand-soft);
+  color: var(--brand);
   font-weight: 500;
 }
-.app-select-option.selected:hover, .app-select-option.selected.active { background: #eaf2ff; }
+.app-select-option.selected:hover, .app-select-option.selected.active { background: var(--brand-soft); }
 .app-select-option-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-select-check { width: 16px; height: 16px; color: #2563eb; flex-shrink: 0; }
+.app-select-check { width: 16px; height: 16px; color: var(--brand-2); flex-shrink: 0; }
 
 /* size */
 .app-select.sm .app-select-trigger { min-height: 36px; padding-left: 12px; font-size: 13px; }
