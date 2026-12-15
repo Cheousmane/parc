@@ -2,7 +2,9 @@
   <div class="w-full min-w-0">
     <label v-if="label" :for="inputId" class="field-label">{{ label }}</label>
     <div class="relative">
-      <slot name="prefix" />
+      <span v-if="hasPrefix" class="contents" aria-hidden="true">
+        <slot name="prefix" />
+      </span>
       <input
         v-bind="$attrs"
         :id="inputId"
@@ -13,7 +15,7 @@
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined"
         class="field-input"
-        :class="{ 'pl-9': $slots.prefix }"
+        :class="{ 'pl-9': hasPrefix }"
         @input="$emit('update:modelValue', $event.target.value)"
       />
     </div>
@@ -23,7 +25,7 @@
 </template>
 
 <script setup>
-import { useId } from 'vue';
+import { computed, useId, useSlots } from 'vue';
 
 defineOptions({ inheritAttrs: false });
 
@@ -40,4 +42,6 @@ defineProps({
 defineEmits(['update:modelValue']);
 
 const inputId = useId();
+const slots = useSlots();
+const hasPrefix = computed(() => Boolean(slots.prefix));
 </script>

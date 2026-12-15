@@ -120,11 +120,6 @@
                     placeholder="Ex. Awa Traoré"
                     autocomplete="name"
                   >
-                    <template #prefix>
-                      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 20h10M12 3a4 4 0 100 8 4 4 0 000-8zM5 20a7 7 0 0114 0" />
-                      </svg>
-                    </template>
                   </BaseInput>
 
                   <BaseInput
@@ -133,11 +128,6 @@
                     disabled
                     hint="Le login ne peut pas être modifié."
                   >
-                    <template #prefix>
-                      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                      </svg>
-                    </template>
                   </BaseInput>
 
                   <BaseInput
@@ -148,11 +138,6 @@
                     hint="Optionnelle. Utilisée pour l'identification du compte."
                     autocomplete="email"
                   >
-                    <template #prefix>
-                      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                    </template>
                   </BaseInput>
 
                   <div class="field">
@@ -259,11 +244,6 @@
                     autocomplete="current-password"
                     :error="passwordErrors.current_password"
                   >
-                    <template #prefix>
-                      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                      </svg>
-                    </template>
                   </BaseInput>
                 </div>
 
@@ -283,11 +263,6 @@
                       autocomplete="new-password"
                       :error="passwordErrors.new_password"
                     >
-                      <template #prefix>
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                        </svg>
-                      </template>
                     </BaseInput>
                   </div>
 
@@ -307,11 +282,6 @@
                       :error="passwordErrors.confirm_password || mismatchError"
                       :hint="passwordsMatch ? 'Les mots de passe correspondent.' : ''"
                     >
-                      <template #prefix>
-                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                      </template>
                     </BaseInput>
                   </div>
                 </div>
