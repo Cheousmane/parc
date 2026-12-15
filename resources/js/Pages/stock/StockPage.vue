@@ -1,195 +1,247 @@
 <template>
-  <Head><title>Stock — Gestion Parc Informatique</title></Head>
+  <Head><title>Vue stock — Gestion Parc Informatique CALME MALI</title></Head>
   <app-layout>
     <template #header>
-      <button @click="$inertia.visit('/dashboard')" class="grid place-items-center w-9 h-9 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-800 dark:hover:text-slate-100 transition" title="Retour au tableau de bord" aria-label="Retour au tableau de bord">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m7-7l-7 7 7 7"/></svg>
+      <button
+        @click="$inertia.visit('/dashboard')"
+        class="icon-btn"
+        title="Retour au tableau de bord"
+        aria-label="Retour au tableau de bord"
+      >
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 12H5m7-7l-7 7 7 7" />
+        </svg>
       </button>
     </template>
 
-    <div class="lp-head">
-      <div>
-        <p class="lp-overline">Opérations</p>
-        <div class="lp-title-row">
-          <h1 class="lp-title">Vue stock</h1>
+    <div class="dash-page">
+      <!-- En-tête -->
+      <header class="dash-head">
+        <div class="min-w-0">
+          <p class="dash-overline">Opérations</p>
+          <h1 class="dash-title">Vue stock</h1>
+          <p class="dash-subtitle">Suivez l'état du parc, les niveaux de stock et les mouvements récents.</p>
         </div>
-        <p class="lp-desc">Suivez l'état du parc, les niveaux de stock et les mouvements récents.</p>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button @click="refresh" :disabled="refreshing" title="Actualiser" aria-label="Actualiser" class="btn btn-secondary">
-          <svg class="w-4 h-4" :class="{ 'animate-spin': refreshing }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Actualiser
-        </button>
-        <Link href="/stock/items/create" class="btn btn-primary">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-          Nouvelle entrée
-        </Link>
-      </div>
-    </div>
-
-    <!-- Error banner -->
-    <div v-if="hasError"
-      class="mb-6 p-4 bg-red-50/80 dark:bg-red-900/20 border border-red-100 dark:border-red-800/50 rounded-2xl flex items-center gap-3 backdrop-blur-md shadow-sm">
-      <svg class="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
-      </svg>
-      <p class="text-sm text-red-700 dark:text-red-300 flex-1">{{ errorMessage || 'Une erreur est survenue lors du chargement des données.' }}</p>
-      <button @click="refresh" class="btn-premium text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors bg-transparent border-0 shadow-none">Réessayer</button>
-    </div>
-
-    <!-- KPIs -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-      <template v-for="n in 4" :key="'s'+n">
-      <div v-if="loading"
-        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-5 kpi-premium">
-        <div class="flex items-center justify-between">
-          <div class="space-y-3 flex-1">
-            <div class="skeleton-premium h-3 w-2/3"></div>
-            <div class="skeleton-premium h-8 w-1/3"></div>
-          </div>
-          <div class="skeleton-premium w-12 h-12 rounded-xl"></div>
-        </div>
-      </div>
-      </template>
-
-      <div v-if="!loading" @click="$inertia.visit('/stock/items')" @keydown.enter="$inertia.visit('/stock/items')" @keydown.space.prevent="$inertia.visit('/stock/items')" role="button" tabindex="0"
-        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-5 cursor-pointer hover:border-slate-300 dark:hover:border-white/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total équipements</p>
-            <p class="text-3xl font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums">{{ animatedStats.total }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-white/5 grid place-items-center shrink-0">
-            <svg class="w-5 h-5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="!loading" @click="$inertia.visit('/stock/items?status=en_stock')" @keydown.enter="$inertia.visit('/stock/items?status=en_stock')" @keydown.space.prevent="$inertia.visit('/stock/items?status=en_stock')" role="button" tabindex="0"
-        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-5 cursor-pointer hover:border-slate-300 dark:hover:border-white/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">En stock</p>
-            <p class="text-3xl font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums">{{ animatedStats.en_stock }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-emerald-500/10 grid place-items-center shrink-0">
-            <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="!loading" @click="$inertia.visit('/stock/items?status=affecte')" @keydown.enter="$inertia.visit('/stock/items?status=affecte')" @keydown.space.prevent="$inertia.visit('/stock/items?status=affecte')" role="button" tabindex="0"
-        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-5 cursor-pointer hover:border-slate-300 dark:hover:border-white/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Affectés</p>
-            <p class="text-3xl font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums">{{ animatedStats.affecte }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-white/5 grid place-items-center shrink-0">
-            <svg class="w-5 h-5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/></svg>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="!loading" @click="$inertia.visit('/stock/items?status=en_reparation')" @keydown.enter="$inertia.visit('/stock/items?status=en_reparation')" @keydown.space.prevent="$inertia.visit('/stock/items?status=en_reparation')" role="button" tabindex="0"
-        class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-5 cursor-pointer hover:border-slate-300 dark:hover:border-white/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">En réparation</p>
-            <p class="text-3xl font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums">{{ animatedStats.en_reparation }}</p>
-          </div>
-          <div class="w-10 h-10 rounded-lg bg-amber-500/10 grid place-items-center shrink-0">
-            <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.573-1.066z"/></svg>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-      <!-- Répartition par catégorie (Chart) -->
-      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-6">
-        <div class="flex items-center justify-between mb-5">
-          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Répartition par catégorie</h2>
-          <div class="flex gap-1 bg-slate-100 dark:bg-white/10 rounded-lg p-0.5" v-if="stats.by_category?.length">
-            <button @click="switchChartType('bar')"
-              class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150"
-              :class="chartType === 'bar' ? 'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'">
-              Barres
-            </button>
-            <button @click="switchChartType('doughnut')"
-              class="px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150"
-              :class="chartType === 'doughnut' ? 'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'">
-              Anneau
-            </button>
-          </div>
-        </div>
-        <div v-if="loading" class="h-64 space-y-4 flex flex-col justify-center">
-          <div v-for="n in 4" :key="n" class="skeleton-premium h-4" :style="{ width: (50 + Math.random() * 40) + '%' }"></div>
-        </div>
-        <div v-else-if="!stats.by_category?.length" class="h-64 flex items-center justify-center text-gray-400 dark:text-gray-500">
-          <div class="text-center">
-            <svg class="w-12 h-12 mx-auto mb-2 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        <div class="dash-head-actions">
+          <span v-if="lastUpdated" class="dash-updated" :title="formatDateTime(lastUpdated.toISOString())">
+            <span class="dash-updated-dot" aria-hidden="true"></span>
+            Actualisé {{ formatTime(lastUpdated.toISOString()) }}
+          </span>
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            :loading="refreshing"
+            title="Actualiser les données du stock"
+            aria-label="Actualiser les données du stock"
+            @click="refresh"
+          >
+            <svg v-if="!refreshing" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <p class="text-sm font-medium">Aucune donnée</p>
-          </div>
+            Actualiser
+          </BaseButton>
+          <Link href="/stock/items/create" class="btn btn-primary btn-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Nouvelle entrée
+          </Link>
         </div>
-        <div class="relative h-64" :class="{ 'hidden': !stats.by_category?.length }">
-          <canvas ref="chartCanvas"></canvas>
-        </div>
-      </div>
+      </header>
 
-      <!-- Derniers mouvements -->
-      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-white/10 p-6">
-        <div class="flex items-center justify-between mb-5">
-          <h2 class="text-base font-semibold text-gray-900 dark:text-white">Derniers mouvements</h2>
-          <Link href="/stock/mouvements" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Voir tout</Link>
-        </div>
-        <div v-if="loading">
-          <div v-for="n in 4" :key="n" class="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-white/5 rounded-xl mb-2.5">
-            <div class="flex-1 space-y-2">
-              <div class="skeleton-premium h-4 w-1/2"></div>
-              <div class="skeleton-premium h-3 w-2/3"></div>
+      <!-- Erreur -->
+      <BaseAlert
+        v-if="hasError"
+        variant="danger"
+        title="Impossible de charger les données du stock."
+      >
+        {{ errorMessage || 'Une erreur est survenue lors du chargement des données.' }}
+        <template #action>
+          <BaseButton variant="secondary" size="sm" @click="refresh">Réessayer</BaseButton>
+        </template>
+      </BaseAlert>
+
+      <!-- KPI -->
+      <section class="dash-kpi-grid" aria-label="Indicateurs du stock">
+        <template v-if="loading && !hasLoaded">
+          <div v-for="n in 4" :key="`kpi-sk-${n}`" class="card dash-kpi-card">
+            <div class="dash-kpi-top">
+              <div class="w-full">
+                <BaseSkeleton width="55%" height="10px" />
+                <div class="mt-3"><BaseSkeleton width="42%" height="30px" /></div>
+              </div>
             </div>
-            <div class="skeleton-premium h-6 w-20 rounded-full"></div>
+            <BaseSkeleton width="70%" height="9px" />
+            <BaseSkeleton width="100%" height="4px" />
           </div>
-        </div>
-        <div v-else-if="stats.recent_movements?.length" class="space-y-2.5">
-          <div v-for="mov in stats.recent_movements" :key="mov.id"
-               class="flex items-center gap-3 p-3.5 bg-gray-50 dark:bg-white/5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-               @click="$inertia.visit('/stock/mouvements')" @keydown.enter="$inertia.visit('/stock/mouvements')" @keydown.space.prevent="$inertia.visit('/stock/mouvements')" role="button" tabindex="0">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0"
-                  :class="movementBadge(mov.movement_type)">
-              {{ movementLabel(mov.movement_type) }}
-            </span>
-            <span class="flex-1 text-sm font-medium text-gray-700 dark:text-gray-200 truncate">{{ mov.item?.name }}</span>
-            <span class="text-xs text-gray-400 dark:text-gray-500 shrink-0 font-semibold">{{ mov.quantity ?? 1 }}x</span>
-            <span class="text-xs text-gray-400 dark:text-gray-500 shrink-0 font-medium">{{ formatDate(mov.movement_date) }}</span>
-          </div>
-        </div>
-        <p v-else class="text-sm text-gray-400 dark:text-gray-500 text-center py-10 font-medium">Aucun mouvement</p>
-      </div>
-    </div>
+        </template>
 
+        <template v-else>
+          <component
+            :is="'button'"
+            v-for="kpi in kpiCards"
+            :key="kpi.key"
+            type="button"
+            class="card dash-kpi-card clickable"
+            :aria-label="`${kpi.label} : ${animatedStats[kpi.key]} — voir les équipements`"
+            @click="$inertia.visit(kpi.link)"
+          >
+            <div class="dash-kpi-top">
+              <div class="min-w-0">
+                <p class="dash-kpi-label">{{ kpi.label }}</p>
+                <p class="dash-kpi-value mt-1.5">{{ formatNumber(animatedStats[kpi.key]) }}</p>
+              </div>
+              <span class="dash-kpi-icon" :style="{ background: kpi.iconBg, color: kpi.color }" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" :d="kpi.icon" />
+                </svg>
+              </span>
+            </div>
+
+            <div class="dash-kpi-bar" aria-hidden="true">
+              <span :style="{ width: kpiPct(kpi.key) + '%', background: kpi.barColor }"></span>
+            </div>
+
+            <div class="dash-kpi-foot">
+              <span>
+                <strong class="dash-kpi-share tnum">{{ kpi.key === 'total' ? '100' : kpiPct(kpi.key) }} %</strong>
+                {{ kpi.key === 'total' ? 'des références' : 'des références' }}
+              </span>
+              <span class="truncate">Références · temps réel</span>
+            </div>
+          </component>
+        </template>
+      </section>
+
+      <!-- Analyse & mouvements -->
+      <section class="dash-grid-2" aria-label="Analyse du stock">
+        <!-- Répartition par catégorie -->
+        <article class="card dash-panel">
+          <header class="dash-panel-head">
+            <div>
+              <h2 class="dash-panel-title">Répartition par catégorie</h2>
+              <p class="dash-panel-sub">Nombre d'équipements par référentiel catégorie</p>
+            </div>
+            <div v-if="stats.by_category?.length" class="seg" role="group" aria-label="Type de graphique">
+              <button
+                type="button"
+                class="seg-item"
+                :aria-pressed="chartType === 'bar' ? 'true' : 'false'"
+                @click="switchChartType('bar')"
+              >Barres</button>
+              <button
+                type="button"
+                class="seg-item"
+                :aria-pressed="chartType === 'doughnut' ? 'true' : 'false'"
+                @click="switchChartType('doughnut')"
+              >Anneau</button>
+            </div>
+          </header>
+          <div class="dash-panel-body">
+            <div v-if="loading && !hasLoaded" class="dash-chart-box flex flex-col justify-center gap-3">
+              <BaseSkeleton v-for="n in 5" :key="n" :width="(45 + n * 9) + '%'" height="14px" />
+            </div>
+            <template v-else>
+              <BaseEmptyState
+                v-if="!stats.by_category?.length"
+                title="Aucune catégorie à afficher"
+                description="Ajoutez des équipements ou vérifiez le référentiel des catégories."
+              />
+              <div v-show="stats.by_category?.length" class="dash-chart-box">
+                <canvas ref="chartCanvas" role="img" aria-label="Répartition des équipements par catégorie"></canvas>
+              </div>
+              <div class="dash-activity-chips mt-4">
+                <span class="dash-chip" style="color: var(--ink-3)">
+                  Réformés <strong class="tnum" style="color: var(--ink)">{{ formatNumber(stats.reforme) }}</strong>
+                </span>
+                <span class="dash-chip" style="color: var(--ink-3)">
+                  Perdus <strong class="tnum" style="color: var(--ink)">{{ formatNumber(stats.perdu) }}</strong>
+                </span>
+              </div>
+            </template>
+          </div>
+        </article>
+
+        <!-- Derniers mouvements -->
+        <article class="card dash-panel">
+          <header class="dash-panel-head">
+            <div>
+              <h2 class="dash-panel-title">Derniers mouvements</h2>
+              <p class="dash-panel-sub">Entrées, sorties, retours, transferts et SAV</p>
+            </div>
+            <BaseButton variant="ghost" size="sm" @click="$inertia.visit('/stock/mouvements')">
+              Tout voir
+            </BaseButton>
+          </header>
+
+          <div v-if="loading && !hasLoaded" class="p-4 space-y-2.5">
+            <div v-for="n in 4" :key="n" class="flex items-center gap-3 p-3 rounded-xl" style="background: var(--surface-2)">
+              <BaseSkeleton width="76px" height="22px" rounded="999px" />
+              <div class="flex-1 space-y-2">
+                <BaseSkeleton width="55%" height="11px" />
+                <BaseSkeleton width="35%" height="9px" />
+              </div>
+            </div>
+          </div>
+          <BaseEmptyState
+            v-else-if="!stats.recent_movements?.length"
+            title="Aucun mouvement récent"
+            description="Les opérations de stock enregistrées apparaîtront ici."
+          />
+          <div v-else class="dash-feed">
+            <button
+              v-for="mov in stats.recent_movements"
+              :key="mov.id"
+              type="button"
+              class="dash-feed-item"
+              @click="$inertia.visit('/stock/mouvements')"
+            >
+              <BaseBadge :variant="movementVariant(mov.movement_type)" class="shrink-0 justify-center uppercase tracking-wide text-[10px]" style="min-width: 82px">
+                {{ movementLabel(mov.movement_type) }}
+              </BaseBadge>
+              <span class="dash-feed-main">
+                <span class="dash-feed-title">{{ mov.item?.name || ('Équipement #' + mov.item_id) }}</span>
+                <span class="dash-feed-sub">{{ formatDate(mov.movement_date) }}</span>
+              </span>
+              <span class="text-[12px] font-bold tnum shrink-0" style="color: var(--ink-2)">×{{ mov.quantity ?? 1 }}</span>
+            </button>
+          </div>
+        </article>
+      </section>
+    </div>
   </app-layout>
 </template>
 
 <script>
 import axios from 'axios';
-import { Chart, registerables } from 'chart.js';
+import { Chart } from 'chart.js';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '../AppLayout.vue';
-Chart.register(...registerables);
+import BaseButton from '../../components/ui/BaseButton.vue';
+import BaseBadge from '../../components/ui/BaseBadge.vue';
+import BaseAlert from '../../components/ui/BaseAlert.vue';
+import BaseSkeleton from '../../components/ui/BaseSkeleton.vue';
+import BaseEmptyState from '../../components/ui/BaseEmptyState.vue';
+import { baseTooltip, chartTokens } from '../../components/charts/chartHelpers';
 
 export default {
-  components: { AppLayout, Link },
+  components: {
+    AppLayout,
+    Link,
+    BaseButton,
+    BaseBadge,
+    BaseAlert,
+    BaseSkeleton,
+    BaseEmptyState,
+  },
   data() {
     return {
       loading: true,
+      hasLoaded: false,
       refreshing: false,
       hasError: false,
       errorMessage: '',
+      lastUpdated: null,
       stats: {
         total: 0, en_stock: 0, affecte: 0, en_reparation: 0, reforme: 0, perdu: 0,
         by_category: [],
@@ -202,6 +254,32 @@ export default {
       chartInstance: null,
       chartType: 'bar',
     };
+  },
+  computed: {
+    kpiCards() {
+      return [
+        {
+          key: 'total', label: 'Total équipements', link: '/stock/items',
+          color: 'var(--brand)', iconBg: 'var(--brand-soft)', barColor: 'var(--brand-2)',
+          icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+        },
+        {
+          key: 'en_stock', label: 'En stock', link: '/stock/items?status=en_stock',
+          color: 'var(--success)', iconBg: 'var(--success-soft)', barColor: 'var(--success)',
+          icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        },
+        {
+          key: 'affecte', label: 'Affectés', link: '/stock/items?status=affecte',
+          color: 'var(--brand-2)', iconBg: 'var(--brand-soft)', barColor: 'var(--brand-2)',
+          icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+        },
+        {
+          key: 'en_reparation', label: 'En réparation', link: '/stock/items?status=en_reparation',
+          color: 'var(--warning)', iconBg: 'var(--warning-soft)', barColor: 'var(--warning)',
+          icon: 'M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085',
+        },
+      ];
+    },
   },
   watch: {
     'stats.total'(val) { this.animateCounter('total', val); },
@@ -226,12 +304,10 @@ export default {
         this.stats.en_reparation = d.en_reparation;
         this.stats.reforme = d.reforme;
         this.stats.perdu = d.perdu;
-        this.stats.by_category = d.by_category;
-        this.stats.recent_movements = d.recent_movements;
-        this.animatedStats.total = d.total;
-        this.animatedStats.en_stock = d.en_stock;
-        this.animatedStats.affecte = d.affecte;
-        this.animatedStats.en_reparation = d.en_reparation;
+        this.stats.by_category = d.by_category || [];
+        this.stats.recent_movements = d.recent_movements || [];
+        this.hasLoaded = true;
+        this.lastUpdated = new Date();
       } catch {
         this.hasError = true;
         this.errorMessage = 'Impossible de charger les données du stock.';
@@ -247,13 +323,17 @@ export default {
       this.refreshing = false;
     },
     animateCounter(key, target) {
-      // Un timer par compteur (cf. Dashboard : un timer partagé annule les autres).
       if (this.animationFrames[key]) {
         cancelAnimationFrame(this.animationFrames[key]);
       }
+      const value = Number(target) || 0;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.animatedStats[key] = value;
+        return;
+      }
       const start = this.animatedStats[key] || 0;
-      if (start === target) {
-        this.animatedStats[key] = target;
+      if (start === value) {
+        this.animatedStats[key] = value;
         return;
       }
       const duration = 300;
@@ -263,7 +343,7 @@ export default {
         const elapsed = currentTime - startTime;
         const progress = Math.min(elapsed / duration, 1);
         const easedProgress = easeOutCubic(progress);
-        this.animatedStats[key] = Math.round(start + (target - start) * easedProgress);
+        this.animatedStats[key] = Math.round(start + (value - start) * easedProgress);
         if (progress < 1) {
           this.animationFrames[key] = requestAnimationFrame(step);
         } else {
@@ -280,75 +360,125 @@ export default {
       if (!this.stats.by_category?.length) return;
       const ctx = this.$refs.chartCanvas?.getContext('2d');
       if (!ctx) return;
+
+      const tokens = chartTokens();
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const labels = this.stats.by_category.map(c => c.category?.name || 'Sans catégorie');
-      const values = this.stats.by_category.map(c => c.total);
-      const isDark = document.documentElement.classList.contains('dark');
-      // Palette séquentielle sobre : camaïeu de bleus, lisible en clair comme en sombre.
-      const colors = ['#1e40af', '#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#64748b', '#94a3b8'];
-      const config = {
+      const rows = this.stats.by_category.map((c) => ({
+        id: c.category_id,
+        label: c.category?.name || 'Sans catégorie',
+        value: Number(c.total) || 0,
+      }));
+      const labels = rows.map((r) => r.label);
+      const values = rows.map((r) => r.value);
+      const isDoughnut = this.chartType === 'doughnut';
+
+      this.chartInstance = new Chart(ctx, {
         type: this.chartType,
         data: {
           labels,
           datasets: [{
-            label: 'Nombre d\'équipements',
+            label: "Nombre d'équipements",
             data: values,
-            backgroundColor: colors.slice(0, labels.length),
-            borderRadius: this.chartType === 'bar' ? 6 : 0,
-            borderWidth: this.chartType === 'doughnut' ? 2 : 0,
-            borderColor: isDark ? '#1F2937' : '#FFFFFF',
+            backgroundColor: isDoughnut ? tokens.palette.slice(0, labels.length) : tokens.brand2,
+            hoverBackgroundColor: isDoughnut ? undefined : tokens.brand,
+            borderRadius: isDoughnut ? 0 : 5,
+            borderWidth: isDoughnut ? 2 : 0,
+            borderColor: tokens.surface,
+            maxBarThickness: 34,
           }],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           animation: { duration: reduceMotion ? 0 : 300, easing: 'easeOutQuart' },
-          cutout: this.chartType === 'doughnut' ? '50%' : undefined,
+          cutout: isDoughnut ? '58%' : undefined,
           onClick: (event, elements) => {
             if (elements.length > 0) {
-              const index = elements[0].index;
-              const catId = this.stats.by_category[index]?.category_id;
-              if (catId) {
-                this.$inertia.visit('/stock/items?category_id=' + catId);
-              }
+              const catId = rows[elements[0].index]?.id;
+              if (catId) this.$inertia.visit('/stock/items?category_id=' + catId);
             }
           },
           plugins: {
-            legend: this.chartType === 'doughnut' ? {
+            legend: isDoughnut ? {
               position: 'bottom',
-              labels: { usePointStyle: true, padding: 16, color: isDark ? '#9CA3AF' : '#6B7280', font: { size: 12 } },
+              labels: {
+                usePointStyle: true,
+                pointStyle: 'circle',
+                boxWidth: 8,
+                boxHeight: 8,
+                padding: 12,
+                color: tokens.text,
+                font: { size: 11, family: 'Inter' },
+              },
             } : { display: false },
-            tooltip: {
-              backgroundColor: isDark ? 'rgba(31, 41, 55, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-              titleColor: isDark ? '#F3F4F6' : '#1F2937',
-              bodyColor: isDark ? '#D1D5DB' : '#4B5563',
-              borderColor: isDark ? '#374151' : '#E5E7EB',
-              borderWidth: 1, padding: 12, cornerRadius: 8,
-              callbacks: {
-                label: (context) => {
-                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                  const pct = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
-                  return `${context.label}: ${context.parsed} (${pct}%)`;
-                },
+            tooltip: baseTooltip(tokens, (context) => {
+              const value = context.parsed.x ?? context.parsed.y ?? context.parsed ?? 0;
+              const total = values.reduce((a, b) => a + b, 0);
+              const pct = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+              return `${context.label} : ${value} équipement(s) · ${pct} %`;
+            }),
+          },
+          scales: isDoughnut ? undefined : {
+            x: {
+              grid: { display: false },
+              border: { color: tokens.grid },
+              ticks: {
+                color: tokens.text,
+                font: { size: 11, family: 'Inter' },
+                maxRotation: 35,
+                autoSkip: false,
               },
             },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0,
+                color: tokens.text,
+                font: { size: 11, family: 'Inter' },
+              },
+              grid: { color: tokens.grid },
+              border: { display: false },
+            },
           },
-          scales: this.chartType === 'bar' ? {
-            x: { ticks: { color: isDark ? '#9CA3AF' : '#6B7280' }, grid: { color: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' } },
-            y: { beginAtZero: true, ticks: { stepSize: 1, color: isDark ? '#9CA3AF' : '#6B7280' }, grid: { color: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' } },
-          } : undefined,
         },
-      };
-      this.chartInstance = new Chart(ctx, config);
+      });
     },
     switchChartType(type) {
       if (this.chartType === type) return;
       this.chartType = type;
-      this.renderChart();
+      this.$nextTick(() => this.renderChart());
+    },
+    onThemeChanged() {
+      this.$nextTick(() => this.renderChart());
+    },
+    kpiPct(key) {
+      const total = Number(this.stats.total) || 0;
+      if (!total) return 0;
+      const value = Number(this.animatedStats[key]) || 0;
+      return Math.min(100, Math.round((value / total) * 100));
+    },
+    formatNumber(value) {
+      return new Intl.NumberFormat('fr-FR').format(Number(value) || 0);
     },
     formatDate(date) {
-      if (!date) return '-';
-      return new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      if (!date) return '—';
+      const d = new Date(date);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    },
+    formatDateTime(value) {
+      if (!value) return '—';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('fr-FR', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+      });
+    },
+    formatTime(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     },
     movementLabel(type) {
       const labels = {
@@ -357,31 +487,29 @@ export default {
       };
       return labels[type] || type;
     },
-    movementBadge(type) {
-      const classes = {
-        entree: 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300',
-        sortie: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
-        retour: 'bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300',
-        transfert: 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300',
-        reparation: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300',
-        retour_reparation: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300',
-        reforme: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300',
+    movementVariant(type) {
+      const variants = {
+        entree: 'success', sortie: 'danger', retour: 'info', transfert: 'warning',
+        reparation: 'warning', retour_reparation: 'info', reforme: 'neutral',
       };
-      return classes[type] || 'bg-gray-100 text-gray-700';
+      return variants[type] || 'neutral';
     },
   },
   mounted() {
     this.fetchStats();
     this._refreshHandler = () => this.fetchStats();
     document.addEventListener('inertia:success', this._refreshHandler);
+    window.addEventListener('theme-changed', this.onThemeChanged);
   },
   beforeUnmount() {
     document.removeEventListener('inertia:success', this._refreshHandler);
+    window.removeEventListener('theme-changed', this.onThemeChanged);
     Object.values(this.animationFrames || {}).forEach((id) => {
       if (id) cancelAnimationFrame(id);
     });
     if (this.chartInstance) {
       this.chartInstance.destroy();
+      this.chartInstance = null;
     }
   },
 };
