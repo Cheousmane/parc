@@ -5,8 +5,9 @@
     <!-- ================= Sidebar desktop ================= -->
     <aside
       :class="[
-        'fixed inset-y-0 left-0 z-30 hidden md:flex md:flex-col border-r transition-[width] duration-200 ease-out overflow-hidden',
-        isSidebarExpanded ? 'w-[248px]' : 'w-[72px]'
+        'fixed inset-y-0 left-0 z-30 hidden md:flex md:flex-col border-r transition-[width] duration-200 ease-out',
+        isSidebarExpanded ? 'w-[248px] overflow-hidden' : 'w-[72px]',
+        (!isSidebarExpanded && userMenuOpen) ? 'overflow-visible' : (!isSidebarExpanded ? 'overflow-visible' : '')
       ]"
       style="background: var(--surface); border-color: var(--line)"
       aria-label="Navigation principale">
@@ -87,9 +88,10 @@
 
         <transition name="dropdown">
           <div v-if="userMenuOpen" role="menu"
-            class="absolute bottom-full left-2 right-2 mb-1.5 rounded-xl border py-1 overflow-hidden z-30"
+            class="absolute mb-1.5 rounded-xl border py-1 overflow-hidden z-40"
+            :class="isSidebarExpanded ? 'bottom-full left-2 right-2' : 'left-full bottom-0 ml-2 w-56'"
             style="background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-pop)">
-            <div v-show="isSidebarExpanded" class="px-3 py-2 border-b" style="border-color: var(--line)">
+            <div class="px-3 py-2 border-b" style="border-color: var(--line)">
               <p class="text-[12px] font-semibold truncate" style="color: var(--ink)">{{ userName }}</p>
               <p class="text-[10.5px]" style="color: var(--ink-3)">{{ userRole }}</p>
             </div>
