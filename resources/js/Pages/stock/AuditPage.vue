@@ -96,7 +96,7 @@
                 <th>Date</th>
                 <th>Événement</th>
                 <th>Type</th>
-                <th>ID entité</th>
+                <th>Élément concerné</th>
                 <th>Par</th>
                 <th>IP</th>
                 <th style="text-align:right">Actions</th>
@@ -205,7 +205,7 @@
             <span class="mt-0.5 font-mono text-xs break-all" style="color: var(--ink)">{{ detailLog.auditable_type }}</span>
           </div>
           <div class="flex flex-col">
-            <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--ink-3)">ID entité</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--ink-3)">Élément concerné</span>
             <span class="mt-0.5 font-mono text-xs" style="color: var(--ink)">{{ detailLog.auditable_id }}</span>
           </div>
           <div class="flex flex-col">
@@ -345,6 +345,66 @@ export default {
       return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     },
     shortClass(cls) { return cls?.split('\\').pop() || '—'; },
+    entityLabel(log) {
+      const map = {
+        Item: 'Équipement',
+        StockMovement: 'Mouvement de stock',
+        ItemAssignment: 'Affectation',
+        EquipmentChange: 'Changement',
+        User: 'Utilisateur',
+        Category: 'Catégorie',
+        Supplier: 'Fournisseur',
+        Location: 'Lieu',
+      };
+      const type = this.shortClass(log?.auditable_type);
+      const name = map[type] || type || 'Élément';
+      return log?.auditable_id ? `${name} #${log.auditable_id}` : name;
+    },
+    detailRows(values) {
+      if (!values) return [];
+      let obj = values;
+      if (typeof values === 'string') {
+        try { obj = JSON.parse(values); } catch { return [{ key: 'value', label: 'Détail', value: values }]; }
+      }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return [];
+      const labels = {
+        movement_type: 'Type de mouvement',
+        movement_id: 'N° de mouvement',
+        reason: 'Motif',
+        notes: 'Notes',
+        status: 'Statut',
+        name: 'Nom',
+        quantity: 'Quantité',
+        location_id: 'Lieu',
+        item_id: 'Équipement',
+        performed_by: 'Réalisé par',
+        assigned_to_name: "Affecté à",
+        assigned_to_type: "Type d'affectation",
+        from_location_id: "Lieu d'origine",
+        to_location_id: 'Lieu de destination',
+        reference_number: 'N° de référence',
+        change_date: 'Date',
+        created_at: 'Créé le',
+        updated_at: 'Mis à jour le',
+      };
+      const format = (v) => {
+        if (v === null || v === undefined || v === '') return '—';
+        if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
+        if (typeof v === 'object') return JSON.stringify(v);
+        const maps = {
+          retour: 'Retour', entree: 'Entrée', sortie: 'Sortie', transfert: 'Transfert',
+          reparation: 'Réparation', retour_reparation: 'Retour de réparation', reforme: 'Réforme',
+          en_stock: 'En stock', affecte: 'Affecté', en_reparation: 'En réparation', perdu: 'Perdu',
+          pending: 'En attente', approved: 'Approuvé', rejected: 'Rejeté',
+        };
+        return maps[v] || String(v);
+      };
+      return Object.entries(obj).map(([key, value]) => ({
+        key,
+        label: labels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        value: format(value),
+      }));
+    },
     stringifyValues(values) {
       if (values === null || values === undefined) return '—';
       if (typeof values === 'string') return values;
