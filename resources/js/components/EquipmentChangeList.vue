@@ -376,7 +376,7 @@
     <BaseModal
       :model-value="!!detailItem"
       :title="detailItem?.equipment_name || 'Détail du changement'"
-      :subtitle="detailItem ? `Changement #${detailItem.id}` : ''"
+      :subtitle="detailItem ? [formatDate(detailItem.change_date), detailItem.location].filter(Boolean).join(' · ') : ''"
       size="xl"
       @update:model-value="detailItem = null"
     >

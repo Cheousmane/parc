@@ -296,7 +296,8 @@ export default {
       return this.$page.props.auth?.role === 'admin';
     },
     canCreate() {
-      return this.isAdmin || true;
+      // Tout utilisateur connecté peut enregistrer un mouvement ; les créations admin sont filtrées dans le menu.
+      return true;
     },
     isStockRoot() { const u = (this.$page.url || '/').split('?')[0]; return u === '/stock'; },
     pageMeta() {

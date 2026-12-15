@@ -216,7 +216,7 @@
     <BaseModal
       :model-value="!!detailMovement"
       :title="detailMovement ? movementLabel(detailMovement.movement_type) : 'Mouvement'"
-      subtitle="Détail du mouvement"
+      :subtitle="detailMovement ? [detailMovement.item?.name, formatDate(detailMovement.movement_date)].filter(Boolean).join(' · ') : ''"
       size="md"
       @update:model-value="detailMovement = null"
     >
