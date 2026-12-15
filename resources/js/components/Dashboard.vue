@@ -135,7 +135,9 @@
           <div class="dash-kpi-top">
             <div class="min-w-0">
               <p class="dash-kpi-label">{{ kpi.label }}</p>
-              <p class="dash-kpi-value mt-1.5">{{ formatNumber(kpi.value) }}</p>
+              <p class="dash-kpi-value mt-1.5">
+                <AnimatedNumber :value="kpi.value" :duration="650" :delay="kpi.delay || 0" />
+              </p>
             </div>
             <span class="dash-kpi-icon" :style="{ background: kpi.iconBg, color: kpi.iconColor }" aria-hidden="true">
               <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -488,6 +490,7 @@
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 import BaseButton from './ui/BaseButton.vue';
+import AnimatedNumber from './ui/AnimatedNumber.vue';
 import BaseBadge from './ui/BaseBadge.vue';
 import BaseSelect from './ui/BaseSelect.vue';
 import BaseDatePicker from './ui/BaseDatePicker.vue';
@@ -504,6 +507,7 @@ import ChangeActivityChart from './charts/ChangeActivityChart.vue';
 export default {
   name: 'Dashboard',
   components: {
+    AnimatedNumber,
     BaseButton,
     BaseBadge,
     BaseSelect,
@@ -605,6 +609,7 @@ export default {
         {
           key: 'available',
           label: 'Disponibles',
+          delay: 60,
           value: this.kpis.available,
           pct: this.kpis.availability_rate,
           footLabel: 'du parc · disponibles',
@@ -633,6 +638,7 @@ export default {
         {
           key: 'maintenance',
           label: 'En maintenance',
+          delay: 180,
           value: this.kpis.maintenance,
           pct: this.kpis.maintenance_rate,
           footLabel: 'du parc · en maintenance',

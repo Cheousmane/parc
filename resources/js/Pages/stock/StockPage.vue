@@ -89,7 +89,9 @@
             <div class="dash-kpi-top">
               <div class="min-w-0">
                 <p class="dash-kpi-label">{{ kpi.label }}</p>
-                <p class="dash-kpi-value mt-1.5">{{ formatNumber(animatedStats[kpi.key]) }}</p>
+                <p class="dash-kpi-value mt-1.5">
+                  <AnimatedNumber :value="stats[kpi.key]" :duration="650" :delay="kpi.delay || 0" />
+                </p>
               </div>
               <span class="dash-kpi-icon" :style="{ background: kpi.iconBg, color: kpi.color }" aria-hidden="true">
                 <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -218,6 +220,7 @@ import { Chart } from 'chart.js';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '../AppLayout.vue';
 import BaseButton from '../../components/ui/BaseButton.vue';
+import AnimatedNumber from '../../components/ui/AnimatedNumber.vue';
 import BaseBadge from '../../components/ui/BaseBadge.vue';
 import BaseAlert from '../../components/ui/BaseAlert.vue';
 import BaseSkeleton from '../../components/ui/BaseSkeleton.vue';
@@ -233,6 +236,7 @@ export default {
     BaseAlert,
     BaseSkeleton,
     BaseEmptyState,
+    AnimatedNumber,
   },
   data() {
     return {
@@ -247,10 +251,6 @@ export default {
         by_category: [],
         recent_movements: [],
       },
-      animatedStats: {
-        total: 0, en_stock: 0, affecte: 0, en_reparation: 0,
-      },
-      animationFrames: {},
       chartInstance: null,
       chartType: 'bar',
     };
@@ -259,22 +259,22 @@ export default {
     kpiCards() {
       return [
         {
-          key: 'total', label: 'Total équipements', link: '/stock/items',
+          key: 'total', label: 'Total équipements', link: '/stock/items', delay: 0,
           color: 'var(--brand)', iconBg: 'var(--brand-soft)', barColor: 'var(--brand-2)',
           icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
         },
         {
-          key: 'en_stock', label: 'En stock', link: '/stock/items?status=en_stock',
+          key: 'en_stock', label: 'En stock', link: '/stock/items?status=en_stock', delay: 60,
           color: 'var(--success)', iconBg: 'var(--success-soft)', barColor: 'var(--success)',
           icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
         },
         {
-          key: 'affecte', label: 'Affectés', link: '/stock/items?status=affecte',
+          key: 'affecte', label: 'Affectés', link: '/stock/items?status=affecte', delay: 120,
           color: 'var(--brand-2)', iconBg: 'var(--brand-soft)', barColor: 'var(--brand-2)',
           icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
         },
         {
-          key: 'en_reparation', label: 'En réparation', link: '/stock/items?status=en_reparation',
+          key: 'en_reparation', label: 'En réparation', link: '/stock/items?status=en_reparation', delay: 180,
           color: 'var(--warning)', iconBg: 'var(--warning-soft)', barColor: 'var(--warning)',
           icon: 'M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085',
         },
@@ -282,10 +282,6 @@ export default {
     },
   },
   watch: {
-    'stats.total'(val) { this.animateCounter('total', val); },
-    'stats.en_stock'(val) { this.animateCounter('en_stock', val); },
-    'stats.affecte'(val) { this.animateCounter('affecte', val); },
-    'stats.en_reparation'(val) { this.animateCounter('en_reparation', val); },
     'stats.by_category': {
       handler() { this.$nextTick(() => this.renderChart()); },
       deep: true,
@@ -321,36 +317,6 @@ export default {
       this.hasError = false;
       await this.fetchStats();
       this.refreshing = false;
-    },
-    animateCounter(key, target) {
-      if (this.animationFrames[key]) {
-        cancelAnimationFrame(this.animationFrames[key]);
-      }
-      const value = Number(target) || 0;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        this.animatedStats[key] = value;
-        return;
-      }
-      const start = this.animatedStats[key] || 0;
-      if (start === value) {
-        this.animatedStats[key] = value;
-        return;
-      }
-      const duration = 300;
-      const startTime = performance.now();
-      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-      const step = (currentTime) => {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easedProgress = easeOutCubic(progress);
-        this.animatedStats[key] = Math.round(start + (value - start) * easedProgress);
-        if (progress < 1) {
-          this.animationFrames[key] = requestAnimationFrame(step);
-        } else {
-          this.animationFrames[key] = null;
-        }
-      };
-      this.animationFrames[key] = requestAnimationFrame(step);
     },
     renderChart() {
       if (this.chartInstance) {
@@ -454,7 +420,7 @@ export default {
     kpiPct(key) {
       const total = Number(this.stats.total) || 0;
       if (!total) return 0;
-      const value = Number(this.animatedStats[key]) || 0;
+      const value = Number(this.stats[key]) || 0;
       return Math.min(100, Math.round((value / total) * 100));
     },
     formatNumber(value) {
@@ -504,9 +470,6 @@ export default {
   beforeUnmount() {
     document.removeEventListener('inertia:success', this._refreshHandler);
     window.removeEventListener('theme-changed', this.onThemeChanged);
-    Object.values(this.animationFrames || {}).forEach((id) => {
-      if (id) cancelAnimationFrame(id);
-    });
     if (this.chartInstance) {
       this.chartInstance.destroy();
       this.chartInstance = null;
