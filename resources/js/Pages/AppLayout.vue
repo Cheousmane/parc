@@ -202,14 +202,10 @@
             </transition>
           </div>
 
-          <button @click="openPalette" class="icon-btn md:hidden" title="Rechercher" aria-label="Ouvrir la recherche">
-            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          </button>
-          <button @click="openPalette" class="hidden md:flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-lg border text-[12px] w-56 lg:w-64 hover:bg-[var(--surface-3)] transition-colors"
-            style="border-color: var(--line); background: var(--surface-2); color: var(--ink-3)" aria-label="Ouvrir la recherche (Ctrl+K)">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-            <span class="flex-1 text-left">Rechercher…</span>
-            <kbd class="mono text-[10px] px-1.5 py-0.5 rounded border" style="border-color: var(--line); color: var(--ink-3)">Ctrl K</kbd>
+          <button @click="openPalette" class="icon-btn" title="Rechercher (Ctrl+K)" aria-label="Ouvrir la recherche (Ctrl+K)">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+            </svg>
           </button>
           <button @click="toggleTheme" class="icon-btn" :title="isDark ? 'Passer en clair' : 'Passer en sombre'" aria-label="Basculer le thème">
             <span class="theme-swap" :class="{ 'theme-swap-dark': isDark }">
