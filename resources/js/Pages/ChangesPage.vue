@@ -1,28 +1,34 @@
 <template>
-  <Head><title>Changements — Gestion Parc Informatique Callme Mali</title></Head>
+  <Head><title>Changements — Gestion Parc Informatique CALME MALI</title></Head>
   <app-layout>
     <EquipmentChangeList @edit="editChange" />
 
-    <transition name="modal">
-      <div v-if="editingChange" @click.self="editingChange = null" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-100/80 dark:border-white/10 max-w-4xl w-full mx-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
-          <div class="p-6 sm:p-8">
-            <EquipmentChangeForm :change="editingChange" @close="editingChange = null" />
-          </div>
-        </div>
-      </div>
-    </transition>
+    <!-- Édition -->
+    <BaseModal
+      :model-value="!!editingChange"
+      :title="editingChange?.equipment_name || 'Modifier le changement'"
+      :subtitle="editingChange ? `Changement #${editingChange.id}` : ''"
+      size="xl"
+      @update:model-value="editingChange = null"
+    >
+      <EquipmentChangeForm
+        v-if="editingChange"
+        :change="editingChange"
+        @close="editingChange = null"
+      />
+    </BaseModal>
   </app-layout>
 </template>
 
 <script>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import AppLayout from './AppLayout.vue';
 import EquipmentChangeList from '../components/EquipmentChangeList.vue';
 import EquipmentChangeForm from '../components/EquipmentChangeForm.vue';
+import BaseModal from '../components/ui/BaseModal.vue';
 
 export default {
-  components: { AppLayout, EquipmentChangeList, EquipmentChangeForm },
+  components: { AppLayout, EquipmentChangeList, EquipmentChangeForm, BaseModal },
   data() {
     return { editingChange: null };
   },

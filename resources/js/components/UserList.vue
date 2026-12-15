@@ -1,106 +1,125 @@
 <template>
-  <div>
-    <div class="card-premium mb-6 overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 dark:border-white/10 flex items-center justify-between bg-gray-50/50 dark:bg-slate-900/50">
-        <div class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-          </svg>
-          <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Filtres</span>
-        </div>
+  <div class="flex flex-col gap-4">
+    <!-- Filtres -->
+    <section class="card dash-filterbar" aria-label="Filtres des utilisateurs">
+      <div class="sm:col-span-2">
+        <BaseInput
+          v-model="search"
+          label="Recherche"
+          placeholder="Nom, login ou e-mail…"
+          @update:model-value="debouncedSearch"
+        >
+          <template #prefix>
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--ink-3)" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </template>
+        </BaseInput>
       </div>
-      <div class="p-5">
-        <div class="flex flex-wrap gap-4 items-end">
-          <div class="flex-1 min-w-[220px]">
-            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Recherche</label>
-            <div class="relative">
-              <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-              </svg>
-              <input type="text" v-model="search" @input="debouncedSearch"
-                     placeholder="Nom ou email..."
-                     class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-10 pr-3.5 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1.5 uppercase tracking-wide">Rôle</label>
-            <div class="relative">
-              <select v-model="roleFilter" @change="fetchUsers()"
-                      class="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3.5 pr-9 py-2.5 text-sm text-gray-800 dark:text-gray-200 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition appearance-none">
-                <option value="">Tous</option>
-                <option value="admin">Admin</option>
-                <option value="user">Utilisateur</option>
-              </select>
-              <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <div class="card-premium overflow-hidden">
+      <BaseSelect
+        v-model="roleFilter"
+        label="Rôle"
+        :options="roleOptions"
+        placeholder="Tous les rôles"
+        @update:model-value="fetchUsers()"
+      />
+
+      <div class="flex items-end">
+        <BaseButton
+          variant="secondary"
+          class="w-full"
+          title="Réinitialiser les filtres"
+          @click="resetFilters"
+        >
+          <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Réinitialiser
+        </BaseButton>
+      </div>
+    </section>
+
+    <!-- Tableau -->
+    <section class="card overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-sm min-w-[820px]">
+        <table class="table-modern min-w-[880px]">
           <thead>
-            <tr class="border-b border-gray-100 dark:border-white/10 bg-gray-50/80 dark:bg-slate-900/80">
-              <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">ID</th>
-              <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Login</th>
-              <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Nom</th>
-              <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
-              <th class="px-4 py-3.5 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Rôle</th>
-              <th class="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date création</th>
-              <th class="px-4 py-3.5 text-center text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+            <tr>
+              <th>ID</th>
+              <th>Login</th>
+              <th>Nom</th>
+              <th>E-mail</th>
+              <th style="text-align:center">Rôle</th>
+              <th>Date création</th>
+              <th style="text-align:right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 dark:divide-white/10">
-            <tr v-if="loading">
-              <td colspan="7" class="py-12">
-                <div class="flex items-center justify-center gap-3 text-gray-400 dark:text-gray-500">
-                  <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                  </svg>
-                  <span class="text-sm">Chargement...</span>
-                </div>
+          <tbody>
+            <template v-if="loading">
+              <tr v-for="n in 6" :key="'sk' + n">
+                <td v-for="c in 7" :key="c">
+                  <BaseSkeleton :width="skeletonWidths[(n + c) % skeletonWidths.length]" height="12px" />
+                </td>
+              </tr>
+            </template>
+
+            <tr v-else-if="!users.length">
+              <td colspan="7" class="!py-0">
+                <BaseEmptyState
+                  title="Aucun utilisateur trouvé"
+                  description="Ajustez votre recherche ou créez un nouveau compte utilisateur."
+                >
+                  <template #icon>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                  </template>
+                  <template #action>
+                    <BaseButton variant="secondary" size="sm" @click="resetFilters">Réinitialiser les filtres</BaseButton>
+                  </template>
+                </BaseEmptyState>
               </td>
             </tr>
-            <tr v-else-if="users.length === 0">
-              <td colspan="7" class="py-12">
-                <div class="flex flex-col items-center justify-center text-center">
-                  <svg class="w-10 h-10 text-gray-300 dark:text-gray-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                  </svg>
-                  <p class="text-sm text-gray-400 dark:text-gray-500">Aucun utilisateur trouvé.</p>
+
+            <tr v-for="user in users" :key="user.id">
+              <td class="font-mono text-xs whitespace-nowrap" style="color: var(--ink-3)">{{ user.id }}</td>
+              <td class="font-mono text-xs font-semibold whitespace-nowrap" style="color: var(--ink)">{{ user.login }}</td>
+              <td>
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="user-avatar" aria-hidden="true">{{ initials(user.name) }}</span>
+                  <span class="truncate font-medium" style="color: var(--ink)">{{ user.name }}</span>
                 </div>
               </td>
-            </tr>
-            <tr v-for="user in users" :key="user.id" class="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-              <td class="px-4 py-3.5 font-mono text-xs text-gray-500 dark:text-gray-400">{{ user.id }}</td>
-              <td class="px-4 py-3.5 font-mono text-xs font-medium text-gray-800 dark:text-gray-200">{{ user.login }}</td>
-              <td class="px-4 py-3.5 text-sm text-gray-800 dark:text-gray-200">{{ user.name }}</td>
-              <td class="px-4 py-3.5 text-sm text-gray-500 dark:text-gray-400">{{ user.email }}</td>
-              <td class="px-4 py-3.5 text-center">
-                <span :class="roleBadgeClass(user.role)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
-                  <span class="w-1.5 h-1.5 rounded-full" :class="roleDot(user.role)"></span>
+              <td class="truncate" style="color: var(--ink-2)">{{ user.email || '—' }}</td>
+              <td style="text-align:center">
+                <BaseBadge :variant="user.role === 'admin' ? 'brand' : 'neutral'" dot>
                   {{ user.role === 'admin' ? 'Admin' : 'Utilisateur' }}
-                </span>
+                </BaseBadge>
               </td>
-              <td class="px-4 py-3.5 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ formatDate(user.created_at) }}</td>
-              <td class="px-4 py-3.5">
-                <div class="flex items-center justify-center gap-2">
-                  <button @click="$emit('edit', user)"
-                          class="p-2 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400 hover:bg-yellow-100 dark:hover:bg-yellow-900/30 hover:text-yellow-700 dark:hover:text-yellow-300 border border-yellow-200/50 dark:border-yellow-700/30 transition shadow-sm"
-                          title="Modifier">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              <td class="whitespace-nowrap" style="color: var(--ink-2)">{{ formatDate(user.created_at) }}</td>
+              <td>
+                <div class="flex items-center justify-end gap-1">
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn-sm"
+                    title="Modifier"
+                    aria-label="Modifier l'utilisateur"
+                    @click="$emit('edit', user)"
+                  >
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                   </button>
-                  <button @click="confirmDelete(user)"
-                          class="p-2 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-700 dark:hover:text-red-300 border border-red-200/50 dark:border-red-700/30 transition shadow-sm"
-                          title="Supprimer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn-sm"
+                    title="Supprimer"
+                    aria-label="Supprimer l'utilisateur"
+                    @click="confirmDelete(user)"
+                  >
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                   </button>
                 </div>
@@ -110,72 +129,67 @@
         </table>
       </div>
 
-      <div v-if="pagination" class="px-4 py-3.5 bg-gray-50/50 dark:bg-slate-900/50 border-t border-gray-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <span class="text-sm text-gray-500 dark:text-gray-400">
-          Page <span class="font-medium text-gray-700 dark:text-gray-300">{{ pagination.current_page }}</span> / {{ pagination.last_page }}
-          <span class="mx-1">·</span>
-          <span class="font-medium text-gray-700 dark:text-gray-300">{{ pagination.total }}</span> résultats
-        </span>
-        <div class="flex gap-2">
-          <button @click="goToPage(pagination.current_page - 1)" :disabled="!pagination.prev_page_url"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            Précédent
-          </button>
-          <button @click="goToPage(pagination.current_page + 1)" :disabled="!pagination.next_page_url"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
-            Suivant
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
+      <div class="px-4 py-3 border-t" style="border-color: var(--line)">
+        <BasePagination
+          :current-page="pagination?.current_page || 1"
+          :last-page="pagination?.last_page || 1"
+          :total="pagination?.total || 0"
+          :per-page="pagination?.per_page || 20"
+          @change="goToPage"
+        />
       </div>
-    </div>
+    </section>
 
-    <transition name="modal">
-      <div v-if="deleteModal" @click.self="deleteModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div @click.stop class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-100/80 dark:border-white/10 w-full max-w-md overflow-hidden">
-          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-white/10">
-            <div class="flex items-center gap-3">
-              <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-                <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100">Confirmer la suppression</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">Cette action est irréversible.</p>
-              </div>
-            </div>
-            <button @click.stop="deleteModal = false" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-          <div class="p-6">
-            <p class="text-gray-600 dark:text-gray-400 text-sm">Êtes-vous sûr de vouloir supprimer <strong class="text-gray-900 dark:text-gray-100">{{ deleteTarget?.name }}</strong> ?</p>
-          </div>
-          <div class="flex justify-end gap-3 px-6 py-4 bg-gray-50/50 dark:bg-slate-900/50 border-t border-gray-100 dark:border-white/10">
-            <button @click="deleteModal = false"
-                    class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl transition">Annuler</button>
-            <button @click="deleteUser"
-                    class="px-4 py-2.5 text-sm font-medium bg-red-600 text-white rounded-xl hover:bg-red-700 shadow-sm transition inline-flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-              Supprimer
-            </button>
-          </div>
-        </div>
+    <!-- Confirmation de suppression -->
+    <BaseModal
+      :model-value="deleteModal"
+      title="Confirmer la suppression"
+      subtitle="Cette action est irréversible."
+      size="sm"
+      @update:model-value="deleteModal = $event"
+    >
+      <div class="flex items-start gap-3">
+        <span class="delete-icon" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+        </span>
+        <p class="m-0 text-sm leading-relaxed" style="color: var(--ink-2)">
+          Êtes-vous sûr de vouloir supprimer le compte
+          <strong style="color: var(--ink)">{{ deleteTarget?.name }}</strong>
+          <span v-if="deleteTarget?.login" class="mono text-xs" style="color: var(--ink-3)">{{ '@' + deleteTarget.login }}</span> ?
+          Cette action est définitive.
+        </p>
       </div>
-    </transition>
+
+      <template #footer>
+        <BaseButton variant="secondary" :disabled="deleting" @click="deleteModal = false">Annuler</BaseButton>
+        <BaseButton variant="danger" :loading="deleting" @click="deleteUser">
+          {{ deleting ? 'Suppression…' : 'Supprimer' }}
+        </BaseButton>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script>
 import axios from 'axios';
 import { showToast } from '../stores/toast';
+import BaseInput from './ui/BaseInput.vue';
+import BaseSelect from './ui/BaseSelect.vue';
+import BaseButton from './ui/BaseButton.vue';
+import BaseBadge from './ui/BaseBadge.vue';
+import BaseModal from './ui/BaseModal.vue';
+import BaseSkeleton from './ui/BaseSkeleton.vue';
+import BaseEmptyState from './ui/BaseEmptyState.vue';
+import BasePagination from './ui/BasePagination.vue';
 
 export default {
   name: 'UserList',
+  components: {
+    BaseInput, BaseSelect, BaseButton, BaseBadge, BaseModal,
+    BaseSkeleton, BaseEmptyState, BasePagination,
+  },
   emits: ['edit'],
   data() {
     return {
@@ -186,10 +200,18 @@ export default {
       loading: true,
       deleteModal: false,
       deleteTarget: null,
+      deleting: false,
       debounceTimer: null,
+      roleOptions: [
+        { value: '', label: 'Tous les rôles' },
+        { value: 'admin', label: 'Admin' },
+        { value: 'user', label: 'Utilisateur' },
+      ],
+      skeletonWidths: ['42%', '78%', '60%', '52%', '30%', '64%', '46%'],
     };
   },
   created() { this.fetchUsers(); },
+  beforeUnmount() { clearTimeout(this.debounceTimer); },
   methods: {
     async fetchUsers(url = '/api/users') {
       this.loading = true;
@@ -203,34 +225,78 @@ export default {
           current_page: res.data.data.current_page,
           last_page: res.data.data.last_page,
           total: res.data.data.total,
+          per_page: res.data.data.per_page || 20,
           prev_page_url: res.data.data.prev_page_url,
           next_page_url: res.data.data.next_page_url,
         };
       } catch { showToast({ type: 'error', message: 'Erreur de chargement.' }); }
       finally { this.loading = false; }
     },
-    roleBadgeClass(role) {
-      // Sobre : pastille neutre pour tous, le point distingue admin (bleu) / utilisateur.
-      return 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300';
-    },
-    roleDot(role) {
-      return role === 'admin' ? 'bg-blue-500' : 'bg-gray-400';
-    },
     debouncedSearch() {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = setTimeout(() => this.fetchUsers(), 300);
     },
-    goToPage(page) { if (page) this.fetchUsers(`/api/users?page=${page}`); },
-    formatDate(d) { return d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-'; },
-    confirmDelete(user) { this.deleteTarget = user; this.deleteModal = true; },
+    resetFilters() {
+      this.search = '';
+      this.roleFilter = '';
+      this.fetchUsers();
+    },
+    goToPage(page) {
+      if (!page) return;
+      this.fetchUsers(`/api/users?page=${page}`);
+    },
+    initials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '?';
+      const first = parts[0][0] || '';
+      const last = parts.length > 1 ? parts[parts.length - 1][0] : (parts[0][1] || '');
+      return (first + last).toUpperCase();
+    },
+    formatDate(d) {
+      return d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+    },
+    confirmDelete(user) {
+      this.deleteTarget = user;
+      this.deleteModal = true;
+    },
     async deleteUser() {
+      if (this.deleting) return;
+      this.deleting = true;
       try {
         await axios.delete(`/api/users/${this.deleteTarget.id}`);
         showToast({ type: 'success', message: 'Utilisateur supprimé.' });
         this.deleteModal = false;
+        this.deleteTarget = null;
         this.fetchUsers();
       } catch { showToast({ type: 'error', message: 'Erreur lors de la suppression.' }); }
+      finally { this.deleting = false; }
     },
   },
 };
 </script>
+
+<style scoped>
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.delete-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+</style>

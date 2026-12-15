@@ -1,5 +1,5 @@
 <template>
-  <Head><title>Connexion — Gestion Parc Informatique Callme Mali</title></Head>
+  <Head><title>Connexion — Gestion Parc Informatique CALME MALI</title></Head>
   <ToastNotification />
 
   <div class="login-shell min-h-screen grid lg:grid-cols-[58fr_42fr]">
@@ -19,7 +19,7 @@
         </div>
         <div class="leading-tight">
           <p class="text-[13.5px] font-semibold text-white tracking-[-0.01em]">Gestion Parc</p>
-          <p class="text-[10.5px] text-slate-400">Callme Mali · ITAM</p>
+          <p class="text-[10.5px] text-slate-400">CALME MALI · ITAM</p>
         </div>
       </div>
 
@@ -63,7 +63,7 @@
           </div>
           <div class="leading-tight">
             <p class="text-[13px] font-semibold">Gestion Parc</p>
-            <p class="text-[10.5px]" style="color: var(--ink-3)">Callme Mali · ITAM</p>
+            <p class="text-[10.5px]" style="color: var(--ink-3)">CALME MALI · ITAM</p>
           </div>
         </div>
 
@@ -135,7 +135,7 @@
           <p class="text-[11.5px] leading-relaxed" style="color: var(--ink-2)">
             Accès réservé au service informatique. En cas d'oubli, contactez l'administrateur du parc.
           </p>
-          <p class="mt-2.5 text-[11px]" style="color: var(--ink-2)">&copy; 2026 Gestion Parc Informatique · Callme Mali</p>
+          <p class="mt-2.5 text-[11px]" style="color: var(--ink-2)">&copy; 2026 Gestion Parc Informatique · CALME MALI</p>
         </div>
       </div>
     </section>

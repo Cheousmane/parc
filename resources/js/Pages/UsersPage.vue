@@ -1,35 +1,39 @@
 <template>
-  <Head><title>Utilisateurs — Gestion Parc Informatique Callme Mali</title></Head>
+  <Head><title>Utilisateurs — Gestion Parc Informatique CALME MALI</title></Head>
   <app-layout>
-    <div class="page-actions">
-      <button @click="openCreateModal" class="btn btn-primary">
-        + Nouvel utilisateur
-      </button>
-    </div>
+    <div class="dash-page">
+      <!-- En-tête -->
+      <header class="dash-head">
+        <div class="min-w-0">
+          <p class="dash-overline">Administration</p>
+          <h1 class="dash-title">Utilisateurs</h1>
+          <p class="dash-subtitle">
+            Gérez les comptes d'accès à l'application, leurs rôles et leurs identifiants de connexion.
+          </p>
+        </div>
+        <div class="dash-head-actions">
+          <BaseButton variant="primary" @click="openCreateModal">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+            Nouvel utilisateur
+          </BaseButton>
+        </div>
+      </header>
 
-    <div class="card-premium overflow-hidden">
       <UserList ref="userList" @edit="openEditModal" />
     </div>
 
-    <transition name="modal">
-      <div v-if="showModal" @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-100/80 dark:border-white/10 max-w-2xl w-full mx-4 overflow-hidden">
-          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-white/10">
-            <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100">
-              {{ editingUser ? "Modifier l'utilisateur" : 'Nouvel utilisateur' }}
-            </h2>
-            <button @click.stop="closeModal" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-          <div class="p-6 sm:p-8">
-            <UserForm :user="editingUser" @saved="onUserSaved" />
-          </div>
-        </div>
-      </div>
-    </transition>
+    <!-- Modale création / édition -->
+    <BaseModal
+      :model-value="showModal"
+      :title="modalTitle"
+      :subtitle="modalSubtitle"
+      size="lg"
+      @update:model-value="onModalToggle"
+    >
+      <UserForm :user="editingUser" @saved="onUserSaved" />
+    </BaseModal>
   </app-layout>
 </template>
 
@@ -38,11 +42,23 @@ import { Head } from '@inertiajs/vue3';
 import AppLayout from './AppLayout.vue';
 import UserList from '../components/UserList.vue';
 import UserForm from '../components/UserForm.vue';
+import BaseButton from '../components/ui/BaseButton.vue';
+import BaseModal from '../components/ui/BaseModal.vue';
 
 export default {
-  components: { AppLayout, UserList, UserForm },
+  components: { AppLayout, UserList, UserForm, BaseButton, BaseModal },
   data() {
     return { showModal: false, editingUser: null };
+  },
+  computed: {
+    modalTitle() {
+      return this.editingUser ? "Modifier l'utilisateur" : 'Nouvel utilisateur';
+    },
+    modalSubtitle() {
+      return this.editingUser
+        ? (this.editingUser.login || '')
+        : 'Créez un compte et attribuez-lui un rôle.';
+    },
   },
   methods: {
     openCreateModal() {
@@ -56,6 +72,9 @@ export default {
     closeModal() {
       this.showModal = false;
       this.editingUser = null;
+    },
+    onModalToggle(open) {
+      if (!open) this.closeModal();
     },
     onUserSaved() {
       this.closeModal();

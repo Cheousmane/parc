@@ -1,5 +1,5 @@
 <template>
-  <Head><title>Tableau de Bord — Gestion Parc Informatique Callme Mali</title></Head>
+  <Head><title>Tableau de bord — Gestion Parc Informatique CALME MALI</title></Head>
   <app-layout>
     <Dashboard />
   </app-layout>
