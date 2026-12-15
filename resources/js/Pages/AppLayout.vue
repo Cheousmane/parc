@@ -202,11 +202,14 @@
             </transition>
           </div>
 
-          <button @click="openPalette" class="hidden md:flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-lg border text-[12px] w-56 lg:w-64"
-            style="border-color: var(--line); background: var(--surface-2); color: var(--ink-3)">
+          <button @click="openPalette" class="icon-btn md:hidden" title="Rechercher" aria-label="Ouvrir la recherche">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          </button>
+          <button @click="openPalette" class="hidden md:flex items-center gap-2 h-8 pl-2.5 pr-1.5 rounded-lg border text-[12px] w-56 lg:w-64 hover:bg-[var(--surface-3)] transition-colors"
+            style="border-color: var(--line); background: var(--surface-2); color: var(--ink-3)" aria-label="Ouvrir la recherche (Ctrl+K)">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
             <span class="flex-1 text-left">Rechercher…</span>
-            <kbd class="mono text-[10px] px-1.5 py-0.5 rounded border" style="border-color: var(--line)">Ctrl K</kbd>
+            <kbd class="mono text-[10px] px-1.5 py-0.5 rounded border" style="border-color: var(--line); color: var(--ink-3)">Ctrl K</kbd>
           </button>
           <button @click="toggleTheme" class="icon-btn" :title="isDark ? 'Passer en clair' : 'Passer en sombre'" aria-label="Basculer le thème">
             <span class="theme-swap" :class="{ 'theme-swap-dark': isDark }">
@@ -216,28 +219,75 @@
           </button>
 
           <div class="relative" data-alerts>
-            <button @click.stop="alertsOpen = !alertsOpen" class="icon-btn relative" title="Alertes" aria-label="Alertes" :aria-expanded="alertsOpen ? 'true' : 'false'">
+            <button @click.stop="alertsOpen = !alertsOpen" class="icon-btn relative" :title="alertTotal > 0 ? `${alertTotal} point(s) d'attention` : 'Aucune alerte'" :aria-label="alertTotal > 0 ? `Alertes, ${alertTotal} point(s) d'attention` : 'Alertes, aucune notification'" :aria-expanded="alertsOpen ? 'true' : 'false'">
               <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
-              <span v-if="alertCount > 0" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background: var(--danger); box-shadow: 0 0 0 2px var(--surface)"></span>
+              <span v-if="alertTotal > 0" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full grid place-items-center text-[9px] font-bold text-white" style="background: var(--danger); box-shadow: 0 0 0 2px var(--surface)">{{ alertTotal > 99 ? '99+' : alertTotal }}</span>
             </button>
             <transition name="dropdown">
-              <div v-if="alertsOpen" class="absolute right-0 mt-1.5 w-72 rounded-xl border z-40 overflow-hidden"
+              <div v-if="alertsOpen" class="absolute right-0 mt-1.5 w-80 rounded-xl border z-40 overflow-hidden"
                 style="background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-pop)">
-                <p class="px-3.5 pt-3 pb-1 text-[10.5px] font-bold uppercase tracking-[0.08em]" style="color: var(--ink-3)">Points d'attention</p>
-                <div class="px-3.5 py-1.5 flex items-center justify-between text-[12.5px]">
-                  <span style="color: var(--ink-2)">Garanties expirées</span><strong class="tnum">{{ alertsDetail.expired }}</strong>
+                <div class="px-3.5 pt-3 pb-2 flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-[10.5px] font-bold uppercase tracking-[0.08em]" style="color: var(--ink-3)">Notifications</p>
+                    <p class="mt-0.5 text-[11px]" style="color: var(--ink-3)">
+                      <template v-if="alertsUpdatedAt">Mise à jour {{ formatAlertTime(alertsUpdatedAt) }}</template>
+                      <template v-else>Suivi des points d'attention</template>
+                    </p>
+                  </div>
+                  <button type="button" class="icon-btn icon-btn-sm shrink-0" title="Actualiser" aria-label="Actualiser les notifications" @click.stop="loadAlerts">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  </button>
                 </div>
-                <div class="px-3.5 py-1.5 flex items-center justify-between text-[12.5px]">
-                  <span style="color: var(--ink-2)">Garanties &lt; 30 j</span><strong class="tnum">{{ alertsDetail.expiring }}</strong>
+
+                <div v-if="alertTotal === 0" class="px-3.5 py-5 text-center border-t" style="border-color: var(--line)">
+                  <div class="w-9 h-9 mx-auto rounded-full grid place-items-center mb-2" style="background: var(--success-soft); color: var(--success)">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <p class="text-[12.5px] font-medium" style="color: var(--ink)">Tout est à jour</p>
+                  <p class="text-[11px] mt-0.5" style="color: var(--ink-3)">Aucun point d'attention pour le moment.</p>
                 </div>
-                <div class="px-3.5 py-1.5 flex items-center justify-between text-[12.5px]">
-                  <span style="color: var(--ink-2)">Stock bas</span><strong class="tnum">{{ alertsDetail.low }}</strong>
-                </div>
-                <div class="px-3.5 py-1.5 flex items-center justify-between text-[12.5px]">
-                  <span style="color: var(--ink-2)">Changements en attente</span><strong class="tnum">{{ pendingCount }}</strong>
-                </div>
-                <div class="p-2 border-t" style="border-color: var(--line)">
-                  <Link href="/stock/mouvements" @click="alertsOpen=false" class="btn btn-secondary btn-sm w-full">Voir les mouvements</Link>
+
+                <div v-else class="border-t" style="border-color: var(--line)">
+                  <Link href="/stock" class="alert-row" @click="alertsOpen=false">
+                    <span class="alert-row-icon" style="background: var(--danger-soft); color: var(--danger)">
+                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                    </span>
+                    <span class="alert-row-body">
+                      <span class="alert-row-label">Garanties expirées</span>
+                      <span class="alert-row-hint">Équipements à traiter</span>
+                    </span>
+                    <span class="alert-row-count" :style="alertsDetail.expired > 0 ? 'background: var(--danger-soft); color: var(--danger)' : ''">{{ alertsDetail.expired }}</span>
+                  </Link>
+                  <Link href="/stock" class="alert-row" @click="alertsOpen=false">
+                    <span class="alert-row-icon" style="background: var(--warning-soft); color: var(--warning)">
+                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                    <span class="alert-row-body">
+                      <span class="alert-row-label">Garanties &lt; 30 jours</span>
+                      <span class="alert-row-hint">À anticiper</span>
+                    </span>
+                    <span class="alert-row-count" :style="alertsDetail.expiring > 0 ? 'background: var(--warning-soft); color: var(--warning)' : ''">{{ alertsDetail.expiring }}</span>
+                  </Link>
+                  <Link href="/stock" class="alert-row" @click="alertsOpen=false">
+                    <span class="alert-row-icon" style="background: var(--info-soft); color: var(--info)">
+                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    </span>
+                    <span class="alert-row-body">
+                      <span class="alert-row-label">Stock bas</span>
+                      <span class="alert-row-hint">Articles sous le seuil</span>
+                    </span>
+                    <span class="alert-row-count" :style="alertsDetail.low > 0 ? 'background: var(--info-soft); color: var(--info)' : ''">{{ alertsDetail.low }}</span>
+                  </Link>
+                  <Link href="/changements" class="alert-row" @click="alertsOpen=false">
+                    <span class="alert-row-icon" style="background: var(--brand-soft); color: var(--brand)">
+                      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    </span>
+                    <span class="alert-row-body">
+                      <span class="alert-row-label">Changements en attente</span>
+                      <span class="alert-row-hint">À valider</span>
+                    </span>
+                    <span class="alert-row-count" :style="pendingCount > 0 ? 'background: var(--brand-soft); color: var(--brand)' : ''">{{ pendingCount }}</span>
+                  </Link>
                 </div>
               </div>
             </transition>
@@ -283,6 +333,8 @@ export default {
       pendingBadge: null,
       alertsDetail: { expired: 0, expiring: 0, low: 0 },
       pendingCount: 0,
+      alertsUpdatedAt: null,
+      alertPoll: null,
     };
   },
   computed: {
@@ -302,6 +354,12 @@ export default {
       return true;
     },
     isStockRoot() { const u = (this.$page.url || '/').split('?')[0]; return u === '/stock'; },
+    alertTotal() {
+      return (Number(this.alertsDetail.expired) || 0)
+        + (Number(this.alertsDetail.expiring) || 0)
+        + (Number(this.alertsDetail.low) || 0)
+        + (Number(this.pendingCount) || 0);
+    },
     pageMeta() {
       const u = (this.$page.url || '/').split('?')[0];
       const map = {
@@ -341,6 +399,18 @@ export default {
       }
       if (e.key === 'Escape') { this.alertsOpen = false; this.userMenuOpen = false; this.mobileOpen = false; this.createOpen = false; }
     },
+    formatAlertTime(date) {
+      if (!date) return '';
+      const d = date instanceof Date ? date : new Date(date);
+      const diffMs = Date.now() - d.getTime();
+      const diffMin = Math.max(0, Math.floor(diffMs / 60000));
+      if (diffMin < 1) return "Ã  l'instant";
+      if (diffMin < 60) return `il y a ${diffMin} min`;
+      return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    },
+    handleVisibilityRefresh() {
+      if (document.visibilityState === 'visible') this.loadAlerts();
+    },
     async loadAlerts() {
       try {
         const { data } = await axios.get('/api/dashboard/stats');
@@ -352,8 +422,9 @@ export default {
         const low = Number(a.low_stock_count ?? a.low_stock ?? 0) || 0;
         this.alertsDetail = { expired, expiring, low };
         this.pendingCount = pending;
-        this.alertCount = expired + expiring + low;
+        this.alertCount = expired + expiring + low + pending;
         this.pendingBadge = pending > 0 ? (pending > 99 ? '99+' : pending) : null;
+        this.alertsUpdatedAt = new Date();
       } catch (e) {
         // Silencieux : le badge d'alerte est informatif.
       }
@@ -370,6 +441,10 @@ export default {
       document.documentElement.classList.toggle('dark', this.isDark);
     } catch (e) {}
     this.loadAlerts();
+    this.alertPoll = setInterval(() => {
+      if (document.visibilityState === 'visible') this.loadAlerts();
+    }, 300000);
+    document.addEventListener('visibilitychange', this.handleVisibilityRefresh);
     window.addEventListener('keydown', this.onKey);
     this._closeMenus = (e) => {
       if (!e.target.closest?.('[data-alerts]')) this.alertsOpen = false;
@@ -381,11 +456,52 @@ export default {
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKey);
     document.removeEventListener('click', this._closeMenus);
+    document.removeEventListener('visibilitychange', this.handleVisibilityRefresh);
+    if (this.alertPoll) clearInterval(this.alertPoll);
   },
 };
 </script>
 
 <style scoped>
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  transition: background-color .12s ease;
+}
+.alert-row:hover { background: var(--surface-2); }
+.alert-row + .alert-row { border-top: 1px solid var(--line); }
+.alert-row-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.alert-row-icon svg { width: 14px; height: 14px; }
+.alert-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.alert-row-label { font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.25; }
+.alert-row-hint { font-size: 10.5px; color: var(--ink-3); margin-top: 1px; }
+.alert-row-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.icon-btn-sm { width: 28px; height: 28px; padding: 0; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ink-3); display: inline-grid; place-items: center; }
+.icon-btn-sm:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn-sm svg { width: 14px; height: 14px; }
+
 .dropdown-enter-active { transition: opacity .16s cubic-bezier(0.23, 1, 0.32, 1), transform .16s cubic-bezier(0.23, 1, 0.32, 1); }
 .dropdown-leave-active { transition: opacity .1s ease-out, transform .1s ease-out; }
 .dropdown-enter-from, .dropdown-leave-to { opacity: 0; transform: translateY(4px); }
