@@ -681,6 +681,8 @@ export default {
       return Math.round(((this.changeActivity.approved || 0) / total) * 100);
     },
     recentChanges() { return this.changeActivity.recent_changes || []; },
+    recentMovements() { return this.data?.recent_movements || []; },
+    recentActivities() { return this.data?.recent_activities || []; },
 
     alerts() {
       return this.data?.alerts || {
