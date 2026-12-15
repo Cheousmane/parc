@@ -623,6 +623,16 @@ export default {
     },
   },
   mounted() {
+    // Applique les filtres transmis par un lien profond (dashboard, alertes...).
+    try {
+      const query = (this.$page.url || '').split('?')[1];
+      if (query) {
+        const params = new URLSearchParams(query);
+        ['search', 'category_id', 'status', 'supplier_id', 'location_id'].forEach((key) => {
+          if (params.has(key)) this.filters[key] = params.get(key) || '';
+        });
+      }
+    } catch (e) { /* ignore */ }
     this.fetchItems();
     this.fetchRefs();
   },

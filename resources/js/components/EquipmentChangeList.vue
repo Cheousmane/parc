@@ -523,6 +523,16 @@ export default {
   },
 
   created() {
+    // Applique les filtres transmis par un lien profond (dashboard, alertes...).
+    try {
+      const query = (this.$page?.url || '').split('?')[1];
+      if (query) {
+        const params = new URLSearchParams(query);
+        ['equipment_type', 'status', 'from_date', 'to_date', 'search'].forEach((key) => {
+          if (params.has(key)) this.filters[key] = params.get(key) || '';
+        });
+      }
+    } catch (e) { /* ignore */ }
     this.fetchStats();
     this.fetchChanges();
   },

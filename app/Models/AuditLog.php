@@ -2,10 +2,17 @@
 
 namespace App\Models;
 
+use App\Support\DashboardCache;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditLog extends Model
 {
+    protected static function booted(): void
+    {
+        static::saved(fn () => DashboardCache::invalidate());
+        static::deleted(fn () => DashboardCache::invalidate());
+    }
+
     protected $fillable = [
         'auditable_type',
         'auditable_id',
